@@ -67,7 +67,7 @@ Rules that keep the multi-language path open:
 
 | # | Phase | Done when | Est. tokens |
 |---|---|---|---|
-| 0 | Build tools, first build, rename, install on the box | ✅ Fork builds, installs as "mpvNova Lingo (debug)" next to mpvNova and starts. Still to do: play a Jellyfin video with subtitles | 1–2M |
+| 0 | Build tools, first build, rename, install on the box | ✅ Done: fork builds, installs as "mpvNova Lingo (debug)" next to mpvNova, plays Jellyfin video with subtitles | 1–2M |
 | 1 | `SubtitleLineSource` + `SubtitleLanguage` | Current line and its language appear in logcat as the video plays | 0.5–1M |
 | 2 | Word mode: `LingoController`, `IcuTokenizer`, `WordPickerOverlay`, key hook | Pick a word or phrase smoothly with the remote; mpv's own subtitles are hidden while the picker is open; no clashes with existing controls | 2–4M |
 | 3 | `Translator` interface, registry, ML Kit + LLM providers, `TranslationPanel` | Instant ML Kit translation; More works while the Mac is on; adding a provider = one new class | 1–3M |
