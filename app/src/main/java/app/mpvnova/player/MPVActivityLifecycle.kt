@@ -53,6 +53,7 @@ internal fun MPVActivity.startPlayerForFile(filepath: String) {
         finishWithResult(RESULT_CANCELED)
         return
     }
+    lingo.onPlayerInitialized()
     applySavedSubFilterDefaults()
     applySavedDelayDefaults()
     prepareLocalAutoNext(filepath)

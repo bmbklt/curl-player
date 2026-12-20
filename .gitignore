@@ -17,6 +17,7 @@ qa-artifacts/
 /app/src/test/**
 !/app/src/test/**/
 !/app/src/test/java/app/mpvnova/player/LocalAutoNextTest.kt
+!/app/src/test/java/app/mpvnova/player/lingo/**
 !/app/src/test/java/app/mpvnova/player/MpvLogSanitizerTest.kt
 app/src/androidTest/
 

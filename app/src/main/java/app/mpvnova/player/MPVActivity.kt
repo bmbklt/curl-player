@@ -142,6 +142,7 @@ open class MPVActivity : AppCompatActivity() {
     internal val lifecycleObserver = MpvActivityLifecycleObserver(this)
     internal val mpvEventObserver = MpvActivityEventObserver(this)
     internal val mpvLogObserver = MpvActivityLogObserver(this)
+    internal val lingo = app.mpvnova.player.lingo.LingoController()
 
     internal val player get() = binding.player
 
@@ -311,6 +312,7 @@ open class MPVActivity : AppCompatActivity() {
         activityIsDestroying = true
         activityIsForeground = false
         player.removeObserver(mpvEventObserver)
+        lingo.onDestroy()
         removeMpvLogObserver(mpvLogObserver)
         unregisterAppUpdateAvailabilityObserver()
         tmdbTitleController.close()
