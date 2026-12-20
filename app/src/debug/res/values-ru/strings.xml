@@ -1,0 +1,4 @@
+<resources>
+    <!-- mpvNova Lingo fork: app name shown in the launcher -->
+    <string name="mpv_activity">mpvNova Lingo (debug)</string>
+</resources>

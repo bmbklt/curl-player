@@ -1,0 +1,11 @@
+// mpvNova Lingo fork settings.
+// Kept in a separate file so rebasing onto upstream mpvNova only touches the
+// single `apply from` line at the end of build.gradle.
+
+android {
+    defaultConfig {
+        // Own app ID so the fork installs next to upstream mpvNova.
+        // Upstream's debug build type appends '.debug' -> app.mpvnova.lingo.debug
+        applicationId = 'app.mpvnova.lingo'
+    }
+}
