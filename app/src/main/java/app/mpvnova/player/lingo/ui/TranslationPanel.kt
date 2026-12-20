@@ -28,6 +28,7 @@ class TranslationPanel(private val context: Context) {
     private val sensesView = text(BODY_SP, Color.WHITE).apply { setLineSpacing(dp(SENSE_LINE_GAP_DP), 1f) }
     private val lineView = text(LINE_SP, LINE_COLOR)
     private val statusView = text(STATUS_SP, MUTED_COLOR)
+    private val noteView = text(NOTE_SP, ACCENT_COLOR, bold = true)
 
     val view: LinearLayout = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
@@ -43,14 +44,17 @@ class TranslationPanel(private val context: Context) {
         addView(sensesView, gapParams())
         addView(lineView, gapParams())
         addView(statusView, gapParams())
+        addView(noteView, gapParams())
     }
 
-    fun show(result: LookupResult, maxWidthPx: Int) {
-        listOf(headerView, sensesView, lineView, statusView).forEach { it.maxWidth = maxWidthPx }
+    /** [note] is what happened to the term since (e.g. "Saved · added to Lingo::English"). */
+    fun show(result: LookupResult, maxWidthPx: Int, note: CharSequence? = null) {
+        listOf(headerView, sensesView, lineView, statusView, noteView).forEach { it.maxWidth = maxWidthPx }
         headerView.text = header(result)
         sensesView.setTextOrHide(senses(result))
         lineView.setTextOrHide(line(result))
         statusView.setTextOrHide(status(result))
+        noteView.setTextOrHide(note)
         view.visibility = View.VISIBLE
     }
 
@@ -149,6 +153,7 @@ class TranslationPanel(private val context: Context) {
         const val BODY_SP = 20f
         const val LINE_SP = 20f
         const val STATUS_SP = 13f
+        const val NOTE_SP = 16f
         const val PADDING_H_DP = 22f
         const val PADDING_V_DP = 14f
         const val CORNER_DP = 12f

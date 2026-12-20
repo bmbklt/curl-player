@@ -94,9 +94,15 @@ class WordPickerOverlay(private val context: Context) {
         }
         this.text = text
         this.selection = selection
+        setCanSave(false)
         render()
         root.visibility = View.VISIBLE
         root.bringToFront()
+    }
+
+    /** Switches the hint between "OK translate" and "OK save". */
+    fun setCanSave(canSave: Boolean) {
+        hintView.setText(if (canSave) R.string.lingo_picker_hint_save else R.string.lingo_picker_hint)
     }
 
     fun hide() {

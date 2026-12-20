@@ -31,27 +31,18 @@ data class DictionaryEntry(
         putOpt("baseForm", baseForm)
         putOpt("pronunciation", pronunciation)
         put("provider", provider)
-        put("senses", JSONArray().apply {
-            senses.forEach { sense ->
-                put(JSONObject().put("pos", sense.partOfSpeech).put("terms", JSONArray(sense.terms)))
-            }
-        })
+        put("senses", sensesToJson(senses))
     }.toString()
 
     companion object {
         fun fromJson(json: String): DictionaryEntry {
             val o = JSONObject(json)
-            val senses = o.optJSONArray("senses") ?: JSONArray()
             return DictionaryEntry(
                 term = o.getString("term"),
                 translation = o.optStringOrNull("translation"),
                 baseForm = o.optStringOrNull("baseForm"),
                 pronunciation = o.optStringOrNull("pronunciation"),
-                senses = (0 until senses.length()).map { i ->
-                    val s = senses.getJSONObject(i)
-                    val terms = s.getJSONArray("terms")
-                    Sense(s.getString("pos"), (0 until terms.length()).map(terms::getString))
-                },
+                senses = sensesFromJson(o.optJSONArray("senses")),
                 provider = o.getString("provider"),
             )
         }
@@ -78,6 +69,20 @@ interface Translator {
 }
 
 class TranslationUnavailableException(message: String, cause: Throwable? = null) : Exception(message, cause)
+
+internal fun sensesToJson(senses: List<Sense>): JSONArray = JSONArray().apply {
+    senses.forEach { sense -> put(JSONObject().put("pos", sense.partOfSpeech).put("terms", JSONArray(sense.terms))) }
+}
+
+internal fun sensesFromJson(array: JSONArray?): List<Sense> = if (array == null) {
+    emptyList()
+} else {
+    (0 until array.length()).map { i ->
+        val s = array.getJSONObject(i)
+        val terms = s.getJSONArray("terms")
+        Sense(s.getString("pos"), (0 until terms.length()).map(terms::getString))
+    }
+}
 
 internal fun JSONObject.optStringOrNull(name: String): String? =
     if (has(name) && !isNull(name)) getString(name).takeIf { it.isNotEmpty() } else null

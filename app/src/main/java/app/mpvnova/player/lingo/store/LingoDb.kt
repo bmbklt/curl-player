@@ -2,23 +2,31 @@ package app.mpvnova.player.lingo.store
 
 import android.content.ContentValues
 import android.content.Context
+import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import app.mpvnova.player.lingo.translate.LookupCache
+import app.mpvnova.player.lingo.translate.sensesFromJson
+import app.mpvnova.player.lingo.translate.sensesToJson
+import org.json.JSONArray
 
 /**
  * The fork's own database (lingo.db), separate from anything upstream stores.
- * v1: lookup cache. Saved words (phase 4) will be added with a version bump.
+ * v1: lookup cache. v2: saved terms.
  */
-class LingoDb(context: Context) : SQLiteOpenHelper(context.applicationContext, NAME, null, VERSION), LookupCache {
+class LingoDb(context: Context) :
+    SQLiteOpenHelper(context.applicationContext, NAME, null, VERSION),
+    LookupCache,
+    SavedTermDao {
 
     override fun onCreate(db: SQLiteDatabase) {
-        db.execSQL(
-            "CREATE TABLE lookup_cache (key TEXT PRIMARY KEY, value TEXT NOT NULL, created_at INTEGER NOT NULL)",
-        )
+        db.execSQL(CREATE_LOOKUP_CACHE)
+        db.execSQL(CREATE_SAVED_TERM)
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < VERSION_SAVED_TERMS) db.execSQL(CREATE_SAVED_TERM)
+    }
 
     override fun get(key: String): String? =
         readableDatabase.query("lookup_cache", arrayOf("value"), "key = ?", arrayOf(key), null, null, null)
@@ -33,8 +41,93 @@ class LingoDb(context: Context) : SQLiteOpenHelper(context.applicationContext, N
         writableDatabase.insertWithOnConflict("lookup_cache", null, values, SQLiteDatabase.CONFLICT_REPLACE)
     }
 
+    override fun findSaved(sourceLanguage: String, targetLanguage: String, key: String): SavedTerm? =
+        readableDatabase.query(
+            SAVED, null, "source_lang = ? AND target_lang = ? AND term_key = ?",
+            arrayOf(sourceLanguage, targetLanguage, key), null, null, null,
+        ).use { cursor -> if (cursor.moveToFirst()) cursor.toSavedTerm() else null }
+
+    override fun insertSaved(term: SavedTerm): Long {
+        val values = ContentValues().apply {
+            put("source_lang", term.sourceLanguage)
+            put("target_lang", term.targetLanguage)
+            put("term", term.term)
+            put("term_key", term.key)
+            put("selection", term.selection)
+            put("translation", term.translation)
+            put("senses", sensesToJson(term.senses).toString())
+            put("forms", term.forms?.let { JSONArray(it).toString() })
+            put("pronunciation", term.pronunciation)
+            put("sentence", term.sentence)
+            put("sentence_translation", term.sentenceTranslation)
+            put("media_title", term.mediaTitle)
+            put("media_pos_ms", term.mediaPositionMs)
+            put("created_at", term.createdAt)
+        }
+        return writableDatabase.insertOrThrow(SAVED, null, values)
+    }
+
+    override fun markExported(id: Long, ankiNoteId: Long) {
+        val values = ContentValues().apply { put("anki_note_id", ankiNoteId) }
+        writableDatabase.update(SAVED, values, "id = ?", arrayOf(id.toString()))
+    }
+
+    override fun pendingExport(): List<SavedTerm> =
+        readableDatabase.query(SAVED, null, "anki_note_id IS NULL", null, null, null, "created_at")
+            .use { cursor -> buildList { while (cursor.moveToNext()) add(cursor.toSavedTerm()) } }
+
+    private fun Cursor.toSavedTerm() = SavedTerm(
+        id = long("id")!!,
+        sourceLanguage = string("source_lang")!!,
+        targetLanguage = string("target_lang")!!,
+        term = string("term")!!,
+        selection = string("selection")!!,
+        translation = string("translation")!!,
+        senses = sensesFromJson(string("senses")?.let(::JSONArray)),
+        forms = string("forms")?.let(::JSONArray)?.let { a -> (0 until a.length()).map(a::getString) },
+        pronunciation = string("pronunciation"),
+        sentence = string("sentence")!!,
+        sentenceTranslation = string("sentence_translation"),
+        mediaTitle = string("media_title"),
+        mediaPositionMs = long("media_pos_ms"),
+        createdAt = long("created_at")!!,
+        ankiNoteId = long("anki_note_id"),
+    )
+
+    private fun Cursor.string(column: String): String? =
+        getColumnIndexOrThrow(column).let { if (isNull(it)) null else getString(it) }
+
+    private fun Cursor.long(column: String): Long? =
+        getColumnIndexOrThrow(column).let { if (isNull(it)) null else getLong(it) }
+
     private companion object {
         const val NAME = "lingo.db"
-        const val VERSION = 1
+        const val VERSION_SAVED_TERMS = 2
+        const val VERSION = VERSION_SAVED_TERMS
+        const val SAVED = "saved_term"
+
+        const val CREATE_LOOKUP_CACHE =
+            "CREATE TABLE lookup_cache (key TEXT PRIMARY KEY, value TEXT NOT NULL, created_at INTEGER NOT NULL)"
+
+        const val CREATE_SAVED_TERM = """
+            CREATE TABLE saved_term (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                source_lang TEXT NOT NULL,
+                target_lang TEXT NOT NULL,
+                term TEXT NOT NULL,
+                term_key TEXT NOT NULL,
+                selection TEXT NOT NULL,
+                translation TEXT NOT NULL,
+                senses TEXT,
+                forms TEXT,
+                pronunciation TEXT,
+                sentence TEXT NOT NULL,
+                sentence_translation TEXT,
+                media_title TEXT,
+                media_pos_ms INTEGER,
+                created_at INTEGER NOT NULL,
+                anki_note_id INTEGER,
+                UNIQUE (source_lang, target_lang, term_key)
+            )"""
     }
 }

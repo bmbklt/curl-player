@@ -47,6 +47,12 @@
         <package android:name="org.localsend.localsend_app" />
     </queries>
 
+    <!-- mpvNova Lingo: add saved words to AnkiDroid -->
+    <uses-permission android:name="com.ichi2.anki.permission.READ_WRITE_DATABASE" />
+    <queries>
+        <package android:name="com.ichi2.anki" />
+    </queries>
+
     <!-- PiP is an explicit user action. Auto-enter would override that preference. -->
     <application
         android:name=".MpvNovaApplication"

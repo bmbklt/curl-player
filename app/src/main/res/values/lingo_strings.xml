@@ -2,6 +2,7 @@
 <resources>
     <!-- mpvNova Lingo fork strings. Prefixed with lingo_ to stay clear of upstream names. -->
     <string name="lingo_picker_hint" translatable="false">◀ ▶ word\u00A0\u00A0·\u00A0\u00A0▲ ▼ phrase\u00A0\u00A0·\u00A0\u00A0OK translate\u00A0\u00A0·\u00A0\u00A0Back close</string>
+    <string name="lingo_picker_hint_save" translatable="false">◀ ▶ word\u00A0\u00A0·\u00A0\u00A0▲ ▼ phrase\u00A0\u00A0·\u00A0\u00A0OK save\u00A0\u00A0·\u00A0\u00A0Back close</string>
     <string name="lingo_no_subtitle_line" translatable="false">No subtitle line to pick words from</string>
     <string name="lingo_no_words_in_line" translatable="false">No words to pick in this line</string>
     <string name="lingo_lookup_loading" translatable="false">Translating…</string>
@@ -9,4 +10,12 @@
     <string name="lingo_status_offline" translatable="false">Offline translation (ML Kit)</string>
     <string name="lingo_status_unavailable" translatable="false">Translation unavailable: check the internet connection</string>
     <string name="lingo_status_translating_line" translatable="false">Translating the line…</string>
+    <string name="lingo_saving" translatable="false">Saving…</string>
+    <string name="lingo_save_failed" translatable="false">Could not save the word</string>
+    <string name="lingo_saved_to_anki" translatable="false">Saved · added to %1$s</string>
+    <string name="lingo_already_saved_in_anki" translatable="false">Already saved and in Anki</string>
+    <string name="lingo_saved_no_ankidroid" translatable="false">Saved on this device · install AnkiDroid to make cards</string>
+    <string name="lingo_saved_no_permission" translatable="false">Saved on this device · allow access to AnkiDroid to add it</string>
+    <string name="lingo_saved_anki_failed" translatable="false">Saved on this device · AnkiDroid error, will retry (%1$s)</string>
+    <string name="lingo_pending_exported" translatable="false">Added %1$d saved word(s) to Anki</string>
 </resources>

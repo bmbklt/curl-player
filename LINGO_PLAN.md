@@ -2,7 +2,7 @@
 
 A personal fork of [mpvNova](https://github.com/Laskco/mpvNova) for learning languages from films and series on Android TV.
 
-**Flow:** play a video (Jellyfin, a network share, a local file) with original audio and subtitles → long-press **OK** → playback pauses and the subtitle line appears as selectable words → **Left/Right** picks a word (hold to extend to a phrase) → **OK** shows the dictionary entry for the word (meanings by part of speech, transcription, irregular forms) together with a Google translation of the whole line → **Save** stores the card and sends it to Anki → **Back** returns to playback.
+**Flow:** play a video (Jellyfin, a network share, a local file) with original audio and subtitles → long-press **OK** → playback pauses and the subtitle line appears as selectable words → **Left/Right** picks a word (hold to extend to a phrase) → **OK** shows the dictionary entry for the word (meanings by part of speech, transcription, irregular forms) together with a Google translation of the whole line → **OK** again saves it on the TV and adds a card to AnkiDroid → **Back** returns to playback.
 
 **Target device:** Android TV box, Android 9 / API 28, **32-bit only (`armeabi-v7a`)**, OpenGL ES 2, Google Play services present.
 
@@ -48,12 +48,18 @@ lingo/
   morph/
     WordForms.kt            per-language forms; EnglishForms = irregular verbs table (base form, forms to display)
   store/
-    LingoDb.kt              SQLiteOpenHelper (no Room/KSP, to keep the build simple); lookup_cache table now
-    SavedTerm.kt            id, source_lang, target_lang, term, translation, context, provider, media_title,
-                            media_pos_ms, created_at, anki_note_id, sync_state
+    LingoDb.kt              SQLiteOpenHelper (no Room/KSP); v1 lookup_cache, v2 saved_term (unique per pair + term)
+    SavedTerm.kt            term (dictionary form), selection, translation, senses, forms, pronunciation, sentence,
+                            sentence translation, media title + position, created_at, anki_note_id (null = pending)
+    LearningStore.kt        save locally first, then export; failed exports stay pending and are retried
   anki/
-    AnkiExporter.kt         interface (AnkiDroid now; AnkiConnect possible later)
-    AnkiDroidExporter.kt    AnkiDroid API: model "Lingo Word", deck per language ("Lingo::English", "Lingo::French"), dedupe
+    CardExporter.kt         interface + ExportResult (AnkiDroid now; AnkiConnect possible later)
+    AnkiNote.kt             note type "mpvNova Lingo v1" (fields, card template, CSS), deck per language
+                            ("Lingo::English", "Lingo::French"), tags; plain Kotlin, unit tested
+    AnkiDroidExporter.kt    AnkiDroid's content provider used directly (no JitPack / GPL API library);
+                            needs the runtime permission com.ichi2.anki.permission.READ_WRITE_DATABASE
+  SaveFlow.kt               save on a background thread, status in the panel, permission request,
+                            retry of pending words whenever the player resumes
   ui/
     WordPickerOverlay.kt    word chips with D-pad focus, phrase selection
     TranslationPanel.kt     dictionary entry + line translation, Save, status ("offline", "model downloading")
@@ -76,8 +82,8 @@ Rules that keep the multi-language path open:
 | 1 | `SubtitleLineSource` + `SubtitleLanguage` | ✅ Done: current line, timing and language (`en`) appear in logcat (`adb logcat -s Lingo:D`) as the video plays; secondary track verified (`ru`) | 0.5–1M |
 | 2 | Word mode: `LingoController`, `WordMode`, `BreakIteratorTokenizer`, `WordPickerOverlay`, key hook | ✅ Done: long-press OK (controls hidden) opens word mode; ◀ ▶ word, ▲ ▼ phrase, OK confirm (placeholder toast), Back closes (stays paused), Play/Pause closes and resumes; short OK still toggles pause; with controls shown OK behaves as upstream; confirmed with the real remote | 2–4M |
 | 3 | `Dictionary` + `Translator` interfaces, `LookupService`, Google (unofficial) + ML Kit fallback, cache, `EnglishForms`, `TranslationPanel` | ✅ Done on the box (word ~1 s, line ~1.5 s, cached repeat instant); offline ML Kit path covered by unit tests only; confirmed with the real remote. Goal was: OK on "blow" shows meanings by part of speech, transcription and blow · blew · blown; "blew" finds "blow"; the line's Google translation appears too; offline shows ML Kit's one-word translation; adding a provider = one new class | 2–3M |
-| 4 | `LingoDb`, `AnkiDroidExporter`, saved-terms list | A word saved on the TV appears on the phone after an AnkiWeb sync | 2–4M |
-| 5 | Polish | Edge cases (no/picture-based subtitles, two-line cues, long lines); speed on the TV box; distinct launcher banner; **disable the upstream in-app updater** (it would offer the upstream APK); rebase guide | 1–2M |
+| 4 | `LingoDb` v2, `LearningStore`, `AnkiNote`, `AnkiDroidExporter`, `SaveFlow` | ✅ On the box: OK on a shown lookup saves it, first save asks for AnkiDroid access, pending words go to AnkiDroid as soon as it's granted, deck "Lingo::English"; user confirmed after an AnkiWeb sync. Saved-words list moved to phase 5 | 2–4M |
+| 5 | Polish | Saved-words list on the TV (browse, delete, retry); settings screen (target language, AnkiWeb sync on player exit?); edge cases (no/picture-based subtitles, two-line cues, long lines); speed on the TV box; distinct launcher banner; **disable the upstream in-app updater** (it would offer the upstream APK); rebase guide | 1–2M |
 | 6 | (later) official Google / DeepL / offline Wiktionary providers, more languages, reverse direction | Configure and go | ~1M each |
 
 ## Known risks

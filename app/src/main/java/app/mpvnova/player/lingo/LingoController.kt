@@ -40,16 +40,19 @@ internal class LingoController(private val activity: MPVActivity) {
 
     val subtitles = SubtitleLineSource(::onSubtitleChanged)
 
-    private val wordMode = WordMode(
+    private val wordMode: WordMode = WordMode(
         activity,
         subtitles,
         BreakIteratorTokenizer(),
         onSelected = ::onWordSelected,
         onSelectionChanged = ::cancelLookup,
+        onSave = { result, line -> saveFlow.save(result, line) },
     )
 
     private val settings by lazy { LingoSettings(activity) }
-    private val db by lazy { LingoDb(activity) }
+    private val dbLazy = lazy { LingoDb(activity) }
+    private val db by dbLazy
+    private val saveFlow: SaveFlow = SaveFlow(activity, dbLazy) { wordMode.showNote(it) }
     private val mlKit by lazy { MlKitTranslator() }
     private val worker: ExecutorService by lazy { Executors.newFixedThreadPool(LOOKUP_THREADS) }
 
@@ -83,6 +86,12 @@ internal class LingoController(private val activity: MPVActivity) {
     }
 
     private val lifecycleObserver = object : DefaultLifecycleObserver {
+        // Also runs when the AnkiDroid permission dialog closes.
+        override fun onResume(owner: LifecycleOwner) {
+            wordMode.onResumed()
+            saveFlow.exportPending()
+        }
+
         override fun onStop(owner: LifecycleOwner) = wordMode.cancel()
     }
 
@@ -102,8 +111,9 @@ internal class LingoController(private val activity: MPVActivity) {
         initialized = false
         cancelLookup()
         worker.shutdownNow()
+        saveFlow.onDestroy()
         mlKit.close()
-        db.close()
+        if (dbLazy.isInitialized()) db.close()
         activity.lifecycle.removeObserver(lifecycleObserver)
         removeMpvObserver(playerEvents)
         subtitles.detach()

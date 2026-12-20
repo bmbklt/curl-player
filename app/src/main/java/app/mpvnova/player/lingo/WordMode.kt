@@ -40,6 +40,8 @@ internal class WordMode(
     private val onSelected: (WordSelection, SubtitleTrackLine) -> Unit,
     /** Called when the selection moves or word mode closes: a running lookup is stale. */
     private val onSelectionChanged: () -> Unit,
+    /** Called on OK while a lookup for the current selection is shown: save it. */
+    private val onSave: (LookupResult, SubtitleTrackLine) -> Unit,
 ) {
     private val handler = Handler(Looper.getMainLooper())
     private val overlay by lazy { WordPickerOverlay(activity) }
@@ -53,6 +55,10 @@ internal class WordMode(
     private var line: SubtitleTrackLine? = null
     private var selection: WordSelection? = null
     private var previousSubVisibility: Boolean? = null
+
+    /** Lookup shown for the current selection, and what happened to it since (saved, ...). */
+    private var shownResult: LookupResult? = null
+    private var note: CharSequence? = null
 
     val isActive: Boolean get() = selection != null
 
@@ -86,6 +92,18 @@ internal class WordMode(
     fun cancel() {
         cancelConfirmTracking()
         if (isActive) exit(resume = false)
+    }
+
+    /**
+     * The player came back to the front (e.g. the AnkiDroid permission dialog closed). Its
+     * resume path refreshes the UI and may bring the controls back over the picker, partly
+     * from posted work, so check again shortly after.
+     */
+    fun onResumed() {
+        if (!isActive) return
+        val hide = Runnable { if (isActive) hideControlsIfVisible() }
+        handler.post(hide)
+        handler.postDelayed(hide, RESUME_RECHECK_MS)
     }
 
     /** mpv reported a pause change; keep the player controls from covering the picker. */
@@ -136,7 +154,7 @@ internal class WordMode(
         }
         if (changed) {
             overlay.render()
-            overlay.translation.hide()
+            clearLookup()
             onSelectionChanged()
         }
         return true
@@ -145,7 +163,14 @@ internal class WordMode(
     private fun handleActiveAction(ev: KeyEvent, current: WordSelection) {
         if (ev.repeatCount > 0) return
         when {
-            isConfirmKey(ev.keyCode) -> line?.let { onSelected(current, it) }
+            isConfirmKey(ev.keyCode) -> line?.let { pickLine ->
+                val shown = shownResult
+                if (shown?.entry != null && shown.request.selection == current.selectedText) {
+                    onSave(shown, pickLine)
+                } else {
+                    onSelected(current, pickLine)
+                }
+            }
             ev.keyCode in RESUME_KEYS -> {
                 swallowKeyCode = ev.keyCode
                 exit(resume = true)
@@ -186,11 +211,32 @@ internal class WordMode(
 
     /** Shows (or refreshes) the lookup result above the line. */
     fun showLookup(result: LookupResult) {
-        if (isActive) overlay.translation.show(result, overlay.translationMaxWidthPx)
+        if (!isActive) return
+        if (shownResult?.request != result.request) note = null
+        shownResult = result
+        overlay.translation.show(result, overlay.translationMaxWidthPx, note)
+        overlay.setCanSave(result.entry != null)
+    }
+
+    /** Shows what happened to the shown lookup (saving, saved, ...) under it. */
+    fun showNote(text: CharSequence) {
+        val shown = shownResult ?: return
+        if (!isActive) return
+        note = text
+        overlay.translation.show(shown, overlay.translationMaxWidthPx, note)
+    }
+
+    private fun clearLookup() {
+        shownResult = null
+        note = null
+        overlay.translation.hide()
+        overlay.setCanSave(false)
     }
 
     private fun exit(resume: Boolean) {
         onSelectionChanged()
+        shownResult = null
+        note = null
         overlay.hide()
         selection = null
         line = null
@@ -213,6 +259,7 @@ internal class WordMode(
 
     private companion object {
         const val TAG = "Lingo"
+        const val RESUME_RECHECK_MS = 400L
 
         val CONFIRM_KEYS = setOf(
             KeyEvent.KEYCODE_DPAD_CENTER,
