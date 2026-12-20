@@ -31,4 +31,16 @@ object SubtitleText {
 
     /** One-line form for logs and compact display: line breaks become spaces. */
     fun singleLine(text: String): String = text.replace('\n', ' ')
+
+    /**
+     * The sentence as it is translated and saved: one line, without the dashes that mark
+     * who speaks in two-person subtitles ("-What?\n-Quick!" becomes "What? Quick!").
+     */
+    fun sentence(text: String): String = text
+        .split('\n')
+        .map { it.trimStart(*DIALOGUE_DASHES).trim() }
+        .filter { it.isNotEmpty() }
+        .joinToString(" ")
+
+    private val DIALOGUE_DASHES = charArrayOf('-', '\u2010', '\u2011', '\u2013', '\u2014')
 }

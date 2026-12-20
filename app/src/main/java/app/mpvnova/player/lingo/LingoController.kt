@@ -8,15 +8,24 @@ import app.mpvnova.player.BuildConfig
 import app.mpvnova.player.MPVActivity
 import app.mpvnova.player.MpvEvent
 import app.mpvnova.player.MpvEventObserver
-import app.mpvnova.player.R
 import app.mpvnova.player.addMpvObserver
+import app.mpvnova.player.lingo.settings.LingoSettings
+import app.mpvnova.player.lingo.store.LingoDb
 import app.mpvnova.player.lingo.subtitle.SubtitleLineSource
 import app.mpvnova.player.lingo.subtitle.SubtitleSnapshot
 import app.mpvnova.player.lingo.subtitle.SubtitleText
 import app.mpvnova.player.lingo.subtitle.SubtitleTrackLine
 import app.mpvnova.player.lingo.text.BreakIteratorTokenizer
+import app.mpvnova.player.lingo.translate.Cancellable
+import app.mpvnova.player.lingo.translate.LanguagePair
+import app.mpvnova.player.lingo.translate.LookupRequest
+import app.mpvnova.player.lingo.translate.LookupService
+import app.mpvnova.player.lingo.translate.providers.GoogleWebTranslator
+import app.mpvnova.player.lingo.translate.providers.MlKitTranslator
+import app.mpvnova.player.lingo.ui.WordSelection
 import app.mpvnova.player.removeMpvObserver
-import app.mpvnova.player.showToast
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 
 /**
  * Entry point of the Lingo features inside the player.
@@ -31,7 +40,33 @@ internal class LingoController(private val activity: MPVActivity) {
 
     val subtitles = SubtitleLineSource(::onSubtitleChanged)
 
-    private val wordMode = WordMode(activity, subtitles, BreakIteratorTokenizer(), ::onWordSelected)
+    private val wordMode = WordMode(
+        activity,
+        subtitles,
+        BreakIteratorTokenizer(),
+        onSelected = ::onWordSelected,
+        onSelectionChanged = ::cancelLookup,
+    )
+
+    private val settings by lazy { LingoSettings(activity) }
+    private val db by lazy { LingoDb(activity) }
+    private val mlKit by lazy { MlKitTranslator() }
+    private val worker: ExecutorService by lazy { Executors.newFixedThreadPool(LOOKUP_THREADS) }
+
+    /** Providers in order of preference; adding one (DeepL, official Google, ...) is a list entry. */
+    private val lookupService by lazy {
+        val google = GoogleWebTranslator()
+        LookupService(
+            dictionaries = listOf(google),
+            translators = listOf(google, mlKit),
+            cache = db,
+            worker = worker,
+            deliver = { activity.runOnUiThread(it) },
+            onProviderError = { provider, error -> Log.w(TAG, "$provider failed: ${error.message}") },
+        )
+    }
+
+    private var currentLookup: Cancellable? = null
 
     private val playerEvents = object : MpvEventObserver {
         override fun eventProperty(property: String) = Unit
@@ -65,6 +100,10 @@ internal class LingoController(private val activity: MPVActivity) {
         wordMode.cancel()
         if (!initialized) return
         initialized = false
+        cancelLookup()
+        worker.shutdownNow()
+        mlKit.close()
+        db.close()
         activity.lifecycle.removeObserver(lifecycleObserver)
         removeMpvObserver(playerEvents)
         subtitles.detach()
@@ -73,12 +112,30 @@ internal class LingoController(private val activity: MPVActivity) {
     /** Returns true if Lingo consumed the key. Must run before mpvNova's own key handling. */
     fun handleKey(ev: KeyEvent): Boolean = initialized && wordMode.handleKey(ev)
 
-    // Phase 3 replaces this with the translation panel.
-    private fun onWordSelected(text: String, line: SubtitleTrackLine) {
-        if (BuildConfig.DEBUG) {
-            Log.d(TAG, "selected [${line.language}] \"$text\" in \"${SubtitleText.singleLine(line.text)}\"")
+    private fun onWordSelected(selection: WordSelection, line: SubtitleTrackLine) {
+        cancelLookup()
+        val pair = LanguagePair(line.language ?: settings.fallbackSourceLanguage, settings.targetLanguage)
+        val request = LookupRequest(
+            selection = selection.selectedText,
+            isPhrase = selection.isPhrase,
+            line = SubtitleText.sentence(line.text),
+            pair = pair,
+        )
+        if (BuildConfig.DEBUG) Log.d(TAG, "lookup ${pair.key} \"${request.selection}\" in \"${request.line}\"")
+        // Keep the offline fallback ready for this pair (no-op once downloaded).
+        worker.execute { mlKit.prefetch(pair) }
+        currentLookup = lookupService.lookup(request) { result ->
+            if (BuildConfig.DEBUG) {
+                Log.d(TAG, "result entry=${result.entryState} ${result.entry} line=${result.lineState} " +
+                    "${result.lineProvider}: ${result.lineTranslation} forms=${result.forms}")
+            }
+            wordMode.showLookup(result)
         }
-        activity.showToast(activity.getString(R.string.lingo_selected_placeholder, text))
+    }
+
+    private fun cancelLookup() {
+        currentLookup?.cancel()
+        currentLookup = null
     }
 
     private fun onSubtitleChanged(old: SubtitleSnapshot, new: SubtitleSnapshot) {
@@ -96,5 +153,8 @@ internal class LingoController(private val activity: MPVActivity) {
 
     private companion object {
         const val TAG = "Lingo"
+
+        /** Word and line lookups run in parallel. */
+        const val LOOKUP_THREADS = 2
     }
 }

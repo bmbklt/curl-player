@@ -4,5 +4,9 @@
     <string name="lingo_picker_hint" translatable="false">◀ ▶ word\u00A0\u00A0·\u00A0\u00A0▲ ▼ phrase\u00A0\u00A0·\u00A0\u00A0OK translate\u00A0\u00A0·\u00A0\u00A0Back close</string>
     <string name="lingo_no_subtitle_line" translatable="false">No subtitle line to pick words from</string>
     <string name="lingo_no_words_in_line" translatable="false">No words to pick in this line</string>
-    <string name="lingo_selected_placeholder" translatable="false">Selected: %1$s</string>
+    <string name="lingo_lookup_loading" translatable="false">Translating…</string>
+    <string name="lingo_lookup_failed" translatable="false">No translation found</string>
+    <string name="lingo_status_offline" translatable="false">Offline translation (ML Kit)</string>
+    <string name="lingo_status_unavailable" translatable="false">Translation unavailable: check the internet connection</string>
+    <string name="lingo_status_translating_line" translatable="false">Translating the line…</string>
 </resources>

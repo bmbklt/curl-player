@@ -37,4 +37,12 @@ class SubtitleTextTest {
     fun singleLineJoinsWithSpaces() {
         assertEquals("one two", SubtitleText.singleLine("one\ntwo"))
     }
+
+    @Test
+    fun sentenceDropsDialogueDashes() {
+        assertEquals("What? Quick, Abbie!", SubtitleText.sentence("-What?\n-Quick, Abbie!"))
+        assertEquals("Sorry I missed the book launch.", SubtitleText.sentence("-Sorry I missed\nthe book launch."))
+        assertEquals("a well-known face", SubtitleText.sentence("a well-known face"))
+        assertEquals("Who? Me.", SubtitleText.sentence("\u2014 Who?\n\u2013 Me."))
+    }
 }

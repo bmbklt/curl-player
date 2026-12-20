@@ -9,3 +9,10 @@ android {
         applicationId = 'app.mpvnova.lingo'
     }
 }
+
+dependencies {
+    // Offline translation fallback (on-device models, downloaded per language).
+    implementation 'com.google.mlkit:translate:17.0.3'
+    // Real org.json for JVM unit tests (android.jar only has stubs).
+    testImplementation 'org.json:json:20261213'
+}

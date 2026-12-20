@@ -13,6 +13,7 @@ import app.mpvnova.player.hideControls
 import app.mpvnova.player.lingo.subtitle.SubtitleLineSource
 import app.mpvnova.player.lingo.subtitle.SubtitleTrackLine
 import app.mpvnova.player.lingo.text.Tokenizer
+import app.mpvnova.player.lingo.translate.LookupResult
 import app.mpvnova.player.lingo.ui.WordPickerOverlay
 import app.mpvnova.player.lingo.ui.WordSelection
 import app.mpvnova.player.mpvGetPropertyBoolean
@@ -35,8 +36,10 @@ internal class WordMode(
     private val activity: MPVActivity,
     private val subtitles: SubtitleLineSource,
     private val tokenizer: Tokenizer,
-    /** Called when the user confirms a selection: (selected text, line it came from). */
-    private val onSelected: (String, SubtitleTrackLine) -> Unit,
+    /** Called when the user confirms a selection: (selection, line it came from). */
+    private val onSelected: (WordSelection, SubtitleTrackLine) -> Unit,
+    /** Called when the selection moves or word mode closes: a running lookup is stale. */
+    private val onSelectionChanged: () -> Unit,
 ) {
     private val handler = Handler(Looper.getMainLooper())
     private val overlay by lazy { WordPickerOverlay(activity) }
@@ -131,14 +134,18 @@ internal class WordMode(
                 false
             }
         }
-        if (changed) overlay.render()
+        if (changed) {
+            overlay.render()
+            overlay.translation.hide()
+            onSelectionChanged()
+        }
         return true
     }
 
     private fun handleActiveAction(ev: KeyEvent, current: WordSelection) {
         if (ev.repeatCount > 0) return
         when {
-            isConfirmKey(ev.keyCode) -> line?.let { onSelected(current.selectedText, it) }
+            isConfirmKey(ev.keyCode) -> line?.let { onSelected(current, it) }
             ev.keyCode in RESUME_KEYS -> {
                 swallowKeyCode = ev.keyCode
                 exit(resume = true)
@@ -177,7 +184,13 @@ internal class WordMode(
         if (BuildConfig.DEBUG) Log.d(TAG, "word mode on [${pickLine.language}] \"${pickLine.text}\"")
     }
 
+    /** Shows (or refreshes) the lookup result above the line. */
+    fun showLookup(result: LookupResult) {
+        if (isActive) overlay.translation.show(result, overlay.translationMaxWidthPx)
+    }
+
     private fun exit(resume: Boolean) {
+        onSelectionChanged()
         overlay.hide()
         selection = null
         line = null

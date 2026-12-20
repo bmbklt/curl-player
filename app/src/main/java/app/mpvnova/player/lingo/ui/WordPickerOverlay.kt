@@ -54,12 +54,24 @@ class WordPickerOverlay(private val context: Context) {
         addView(hintView, LinearLayout.LayoutParams(WRAP, WRAP).apply { topMargin = dp(HINT_GAP_DP).toInt() })
     }
 
+    /** Translation of the selection, shown above the line once the user presses OK. */
+    val translation = TranslationPanel(context)
+
+    private val column = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER_HORIZONTAL
+        val translationParams = LinearLayout.LayoutParams(WRAP, WRAP)
+        translationParams.bottomMargin = dp(PANEL_GAP_DP).toInt()
+        addView(translation.view, translationParams)
+        addView(panel, LinearLayout.LayoutParams(WRAP, WRAP))
+    }
+
     private val root = FrameLayout(context).apply {
         visibility = View.GONE
         // Never take focus: keys are routed explicitly by LingoController.
         isFocusable = false
         addView(
-            panel,
+            column,
             FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
                 bottomMargin = dp(BOTTOM_MARGIN_DP).toInt()
                 val side = dp(SIDE_MARGIN_DP).toInt()
@@ -89,8 +101,13 @@ class WordPickerOverlay(private val context: Context) {
 
     fun hide() {
         root.visibility = View.GONE
+        translation.hide()
         selection = null
     }
+
+    /** Widest the translation text may get: a share of the screen, so long lines wrap. */
+    val translationMaxWidthPx: Int
+        get() = (context.resources.displayMetrics.widthPixels * TRANSLATION_WIDTH_SHARE).toInt()
 
     /** Re-draws highlights after the selection changed. */
     fun render() {
@@ -125,6 +142,8 @@ class WordPickerOverlay(private val context: Context) {
         const val HINT_GAP_DP = 8f
         const val BOTTOM_MARGIN_DP = 36f
         const val SIDE_MARGIN_DP = 48f
+        const val PANEL_GAP_DP = 12f
+        const val TRANSLATION_WIDTH_SHARE = 0.6f
 
         const val PANEL_COLOR = 0xCC101418.toInt()
         const val HINT_COLOR = 0xFFB0B8C0.toInt()
