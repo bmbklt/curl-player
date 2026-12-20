@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- mpvNova Lingo fork strings. Prefixed with lingo_ to stay clear of upstream names. -->
+    <string name="lingo_picker_hint" translatable="false">◀ ▶ word\u00A0\u00A0·\u00A0\u00A0▲ ▼ phrase\u00A0\u00A0·\u00A0\u00A0OK translate\u00A0\u00A0·\u00A0\u00A0Back close</string>
+    <string name="lingo_no_subtitle_line" translatable="false">No subtitle line to pick words from</string>
+    <string name="lingo_no_words_in_line" translatable="false">No words to pick in this line</string>
+    <string name="lingo_selected_placeholder" translatable="false">Selected: %1$s</string>
+</resources>

@@ -47,8 +47,30 @@ class SubtitleLineSource(
     var snapshot: SubtitleSnapshot = SubtitleSnapshot.EMPTY
         private set
 
+    /** Most recent non-empty primary line, so a lookup still works just after it disappeared. */
+    @Volatile
+    var lastPrimaryLine: SubtitleTrackLine? = null
+        private set
+
     private val lock = Any()
     private var attached = false
+
+    /**
+     * The primary line to pick words from at playback position [positionSec]: the one on
+     * screen, or the one that just ended (people often pause right after a line is gone).
+     */
+    fun lineForLookup(positionSec: Double?): SubtitleTrackLine? {
+        val current = snapshot.primary
+        if (!current.isEmpty) return current
+        return lastPrimaryLine?.takeIf { it.isNear(positionSec) }
+    }
+
+    private fun SubtitleTrackLine.isNear(positionSec: Double?): Boolean {
+        val start = startSec
+        val end = endSec
+        if (positionSec == null || start == null || end == null) return false
+        return positionSec >= start - LOOKUP_SLACK_SEC && positionSec <= end + LOOKUP_GRACE_SEC
+    }
 
     /** Call once libmpv is initialized. */
     fun attach() {
@@ -69,6 +91,7 @@ class SubtitleLineSource(
         }
         removeMpvObserver(this)
         snapshot = SubtitleSnapshot.EMPTY
+        lastPrimaryLine = null
     }
 
     // A property became unavailable (e.g. no subtitle track, or no line at this moment).
@@ -159,11 +182,18 @@ class SubtitleLineSource(
             new = change(old)
             if (new == old) return
             snapshot = new
+            if (!new.primary.isEmpty) lastPrimaryLine = new.primary
         }
         onChange?.invoke(old, new)
     }
 
     private companion object {
+        /** How long after a line ended it can still be picked. */
+        const val LOOKUP_GRACE_SEC = 5.0
+
+        /** Tolerance for positions slightly before the line's start (seek rounding). */
+        const val LOOKUP_SLACK_SEC = 0.5
+
         const val SUB_TEXT = "sub-text"
         const val SECONDARY_SUB_TEXT = "secondary-sub-text"
         const val SUB_START = "sub-start"

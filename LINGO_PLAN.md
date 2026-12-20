@@ -31,7 +31,7 @@ lingo/
     SubtitleLanguage.kt     source language from the current track's `lang` (track-list), per-video manual override
   text/
     Tokenizer.kt            interface: tokens with offsets; word vs punctuation
-    IcuTokenizer.kt         android.icu BreakIterator.getWordInstance(locale): works for EN/FR/ES/DE/RU and later CJK/Thai
+    Tokenizer.kt            BreakIteratorTokenizer: java.text.BreakIterator (ICU on Android) + explicit apostrophe/hyphen joining, SDH [..]/(..) not selectable
   translate/
     LanguagePair.kt         BCP-47 source + target (e.g. en → ru, fr → ru, ru → es)
     Translator.kt           interface: translate(TranslationRequest) -> TranslationResult; capabilities (offline, context, pairs)
@@ -69,7 +69,7 @@ Rules that keep the multi-language path open:
 |---|---|---|---|
 | 0 | Build tools, first build, rename, install on the box | ✅ Done: fork builds, installs as "mpvNova Lingo (debug)" next to mpvNova, plays Jellyfin video with subtitles | 1–2M |
 | 1 | `SubtitleLineSource` + `SubtitleLanguage` | ✅ Done: current line, timing and language (`en`) appear in logcat (`adb logcat -s Lingo:D`) as the video plays; secondary track verified (`ru`) | 0.5–1M |
-| 2 | Word mode: `LingoController`, `IcuTokenizer`, `WordPickerOverlay`, key hook | Pick a word or phrase smoothly with the remote; mpv's own subtitles are hidden while the picker is open; no clashes with existing controls | 2–4M |
+| 2 | Word mode: `LingoController`, `WordMode`, `BreakIteratorTokenizer`, `WordPickerOverlay`, key hook | ✅ Done: long-press OK (controls hidden) opens word mode; ◀ ▶ word, ▲ ▼ phrase, OK confirm (placeholder toast), Back closes (stays paused), Play/Pause closes and resumes; short OK still toggles pause; with controls shown OK behaves as upstream; confirmed with the real remote | 2–4M |
 | 3 | `Translator` interface, registry, ML Kit + LLM providers, `TranslationPanel` | Instant ML Kit translation; More works while the Mac is on; adding a provider = one new class | 1–3M |
 | 4 | `LingoDb`, `AnkiDroidExporter`, saved-terms list | A word saved on the TV appears on the phone after an AnkiWeb sync | 2–4M |
 | 5 | Polish | Edge cases (no/picture-based subtitles, two-line cues, long lines); speed on the TV box; distinct launcher banner; **disable the upstream in-app updater** (it would offer the upstream APK); rebase guide | 1–2M |

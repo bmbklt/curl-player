@@ -142,7 +142,7 @@ open class MPVActivity : AppCompatActivity() {
     internal val lifecycleObserver = MpvActivityLifecycleObserver(this)
     internal val mpvEventObserver = MpvActivityEventObserver(this)
     internal val mpvLogObserver = MpvActivityLogObserver(this)
-    internal val lingo = app.mpvnova.player.lingo.LingoController()
+    internal val lingo = app.mpvnova.player.lingo.LingoController(this)
 
     internal val player get() = binding.player
 
@@ -488,6 +488,8 @@ open class MPVActivity : AppCompatActivity() {
             true
         } else if (consumeScreensaverKey(ev)) {
             // The screensaver eats the first key and only wakes the UI.
+            true
+        } else if (lingo.handleKey(ev)) {
             true
         } else if (ev.isRepeatedPlayerConfirmKey()) {
             // A held OK key can outlive the control or dialog that claimed its first press.
