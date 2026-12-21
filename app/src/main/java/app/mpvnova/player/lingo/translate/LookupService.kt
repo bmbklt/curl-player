@@ -20,6 +20,11 @@ data class LookupRequest(
     val pair: LanguagePair,
     /** Translate [line] too (Settings → Translate the whole line). */
     val translateLine: Boolean = true,
+    /**
+     * The word opens a sentence, so a capital letter may only mark that ("Are you OK?"):
+     * the lowercase form is looked up first, see [LookupService].
+     */
+    val atSentenceStart: Boolean = false,
 ) {
     /** Touch word mode opens with no word picked yet: only the line is translated. */
     val isLineOnly: Boolean get() = selection.isBlank()
@@ -55,6 +60,8 @@ fun interface Cancellable {
 /**
  * Runs a lookup across providers in order, with caching and fallback:
  *  - a single word goes to the dictionaries; if all fail, the translators translate it;
+ *  - a capitalised word at the start of a sentence is looked up in lowercase first and kept
+ *    capitalised only if the lowercase form has no meanings (names: "Rachel", "Bryd");
  *  - a phrase goes to the translators;
  *  - the whole line goes to the translators in parallel.
  * Results are delivered through [deliver] (the UI thread in the app).
@@ -100,12 +107,13 @@ class LookupService(
         fun resolveEntry() {
             val pair = request.pair
             val term = request.selection
-            val entry = if (request.isPhrase) null else lookupInDictionaries(term, pair)
+            val lowercase = if (request.isPhrase || !request.atSentenceStart) null else sentenceCaseToLower(term, pair)
+            val entry = if (request.isPhrase) null else lookupWord(term, lowercase, pair)
             if (entry != null) {
                 update { it.copy(entry = entry, forms = formsFor(entry, pair), entryState = LookupState.DONE) }
                 return
             }
-            val translated = translateText(term, pair)
+            val translated = translateText(lowercase ?: term, pair)
             if (translated == null) {
                 update { it.copy(entryState = LookupState.FAILED) }
                 return
@@ -128,11 +136,21 @@ class LookupService(
             update { it.copy(lineTranslation = text, lineProvider = translator.id, lineState = state) }
         }
 
+        private fun lookupWord(term: String, lowercase: String?, pair: LanguagePair): DictionaryEntry? {
+            if (lowercase != null) {
+                val entry = lookupInDictionaries(lowercase, pair)
+                if (entry != null && entry.senses.isNotEmpty()) return entry
+            }
+            return lookupInDictionaries(term, pair)
+        }
+
         private fun lookupInDictionaries(term: String, pair: LanguagePair): DictionaryEntry? =
             dictionaries.firstNotNullOfOrNull { if (cancelled) null else lookupIn(it, term, pair) }
 
         private fun lookupIn(dictionary: Dictionary, term: String, pair: LanguagePair): DictionaryEntry? {
-            val key = cacheKey("dict", dictionary.id, pair, term)
+            // Case matters to dictionaries ("Are" is a unit, "are" a verb); "dict2" drops entries
+            // cached under the older case-insensitive keys.
+            val key = "dict2|${dictionary.id}|${pair.key}|${term.trim()}"
             val cached = cache?.get(key)?.let { runCatching { DictionaryEntry.fromJson(it) }.getOrNull() }
             if (cached != null) return cached
             val entry = try {
@@ -167,6 +185,12 @@ class LookupService(
         val forms = WordForms.forLanguage(pair.source) ?: return null
         val base = entry.baseForm ?: forms.baseOf(entry.term) ?: entry.term
         return forms.formsOf(base)
+    }
+
+    /** "Are" -> "are"; null for words that aren't just capitalised ("I", "NASA", "McDonald"). */
+    private fun sentenceCaseToLower(word: String, pair: LanguagePair): String? {
+        if (word.length < 2 || !word[0].isUpperCase() || word.drop(1).any(Char::isUpperCase)) return null
+        return word.lowercase(Locale.forLanguageTag(pair.source))
     }
 
     private fun cacheKey(kind: String, provider: String, pair: LanguagePair, text: String) =

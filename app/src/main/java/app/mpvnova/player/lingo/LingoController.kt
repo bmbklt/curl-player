@@ -169,6 +169,7 @@ internal class LingoController(private val activity: MPVActivity) {
             line = SubtitleText.sentence(line.text),
             pair = pair,
             translateLine = settings.translateLine,
+            atSentenceStart = selection.startsSentence,
         )
         if (BuildConfig.DEBUG) Log.d(TAG, "lookup ${pair.key} \"${request.selection}\" in \"${request.line}\"")
         // Keep the offline fallback ready for this pair (no-op once downloaded).

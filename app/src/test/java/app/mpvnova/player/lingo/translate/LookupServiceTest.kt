@@ -69,6 +69,70 @@ class LookupServiceTest {
         assertEquals(1, google.calls)
     }
 
+    private val areEntry = DictionaryEntry(
+        term = "are",
+        translation = "являются",
+        baseForm = "be",
+        senses = listOf(Sense("verb", listOf("быть", "являться"))),
+        provider = "fake-dict",
+    )
+    private val areUnitEntry = DictionaryEntry(
+        term = "Are",
+        translation = "ар",
+        senses = listOf(Sense("noun", listOf("ар"))),
+        provider = "fake-dict",
+    )
+    private val rachelEntry = DictionaryEntry(term = "Rachel", translation = "Рэйчел", provider = "fake-dict")
+
+    private fun firstWord(text: String, line: String, atSentenceStart: Boolean = true) =
+        LookupRequest(text, false, line, pair, atSentenceStart = atSentenceStart)
+
+    @Test
+    fun capitalisedFirstWordIsLookedUpInLowercaseFirst() {
+        val dictionary = FakeDictionary(mapOf("are" to areEntry, "Are" to areUnitEntry))
+        val service = LookupService(listOf(dictionary), emptyList(), null, direct, direct)
+        val last = run(service, firstWord("Are", "Are you OK?")).last()
+        assertEquals(areEntry, last.entry)
+        assertEquals(1, dictionary.calls)
+    }
+
+    @Test
+    fun nameAtSentenceStartFallsBackToTheCapitalisedForm() {
+        val dictionary = FakeDictionary(mapOf("Rachel" to rachelEntry))
+        val service = LookupService(listOf(dictionary), emptyList(), null, direct, direct)
+        val last = run(service, firstWord("Rachel", "Rachel called.")).last()
+        assertEquals(rachelEntry, last.entry)
+        assertEquals(2, dictionary.calls)
+    }
+
+    @Test
+    fun capitalisedWordInsideASentenceIsLookedUpAsWritten() {
+        val dictionary = FakeDictionary(mapOf("are" to areEntry, "Are" to areUnitEntry))
+        val service = LookupService(listOf(dictionary), emptyList(), null, direct, direct)
+        val last = run(service, firstWord("Are", "Hi, Are", atSentenceStart = false)).last()
+        assertEquals(areUnitEntry, last.entry)
+    }
+
+    @Test
+    fun allCapsAndSingleLetterWordsKeepTheirCase() {
+        val dictionary = FakeDictionary(emptyMap())
+        val service = LookupService(listOf(dictionary), emptyList(), null, direct, direct)
+        run(service, firstWord("NASA", "NASA called."))
+        run(service, firstWord("I", "I know."))
+        assertEquals(2, dictionary.calls)
+    }
+
+    @Test
+    fun dictionaryCacheKeepsCaseApart() {
+        val cache = MapCache()
+        val dictionary = FakeDictionary(mapOf("are" to areEntry, "Are" to areUnitEntry))
+        val service = LookupService(listOf(dictionary), emptyList(), cache, direct, direct)
+        run(service, firstWord("Are", "Hi, Are", atSentenceStart = false))
+        val last = run(service, firstWord("are", "you are")).last()
+        assertEquals(areEntry, last.entry)
+        assertEquals(2, dictionary.calls)
+    }
+
     @Test
     fun emptySelectionTranslatesOnlyTheLine() {
         val dictionary = FakeDictionary(mapOf("blew" to blewEntry))
@@ -139,9 +203,9 @@ class LookupServiceTest {
         val google = FakeTranslator("google", offline = false, prefix = "G")
         val service = LookupService(listOf(dictionary), listOf(google), cache, direct, direct)
         run(service, word("blew"))
-        run(service, word("Blew", line = "DON'T BLEW IT NOW."))
-        assertEquals("second lookup is served from the cache (case-insensitive)", 1, dictionary.calls)
-        assertEquals(1, google.calls)
+        run(service, word("blew", line = "DON'T BLEW IT NOW."))
+        assertEquals("second word lookup is served from the cache", 1, dictionary.calls)
+        assertEquals("line translations are cached case-insensitively", 1, google.calls)
 
         val offlineCache = MapCache()
         val mlKit = FakeTranslator("mlkit", offline = true, prefix = "M")

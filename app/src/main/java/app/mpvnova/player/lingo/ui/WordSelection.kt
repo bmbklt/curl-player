@@ -37,6 +37,19 @@ class WordSelection(private val text: String, val tokens: List<Token>) {
 
     val isPhrase: Boolean get() = hasSelection && last > first
 
+    /**
+     * Whether the selection opens a sentence: nothing but spaces, dialogue dashes, quotes,
+     * opening brackets or a closed sound description ("[ Laughs ]") between it and the
+     * start of the line or the previous sentence's end mark.
+     */
+    val startsSentence: Boolean
+        get() {
+            val start = range?.first ?: return false
+            var i = start - 1
+            while (i >= 0 && (text[i].isWhitespace() || text[i] in SENTENCE_LEAD)) i--
+            return i < 0 || text[i] in SENTENCE_END
+        }
+
     /** Deselects everything; the keys still work afterwards and start from the first word. */
     fun clear() {
         hasCursor = false
@@ -103,5 +116,10 @@ class WordSelection(private val text: String, val tokens: List<Token>) {
         if (hasCursor || isEmpty) return false
         hasCursor = true
         return true
+    }
+
+    private companion object {
+        const val SENTENCE_LEAD = "-‐‒–—―\"'“”„«»‹›([{¿¡"
+        const val SENTENCE_END = ".!?…)]}。！？"
     }
 }

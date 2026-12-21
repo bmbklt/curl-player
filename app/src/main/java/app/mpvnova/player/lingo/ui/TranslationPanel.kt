@@ -121,8 +121,15 @@ class TranslationPanel(private val context: Context) {
         )
         if (entry.senses.isEmpty()) return entry.translation
         val out = SpannableStringBuilder()
+        // The dictionary sometimes lists only an odd meaning (e.g. "are" → noun "ар", the unit).
+        // Show the plain translation first when none of the listed meanings matches it.
+        val plain = entry.translation?.trim().orEmpty()
+        val missing = plain.isNotEmpty() &&
+            !plain.equals(result.request.selection.trim(), ignoreCase = true) &&
+            entry.senses.none { sense -> sense.terms.any { it.equals(plain, ignoreCase = true) } }
+        if (missing) out.append(plain)
         entry.senses.take(MAX_SENSES).forEachIndexed { index, sense ->
-            if (index > 0) out.append('\n')
+            if (index > 0 || missing) out.append('\n')
             out.appendStyled(posLabel(sense.partOfSpeech), ForegroundColorSpan(MUTED_COLOR)).append("  ")
             out.append(sense.terms.take(MAX_TERMS).joinToString(", "))
         }

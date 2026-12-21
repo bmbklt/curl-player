@@ -127,4 +127,28 @@ class WordSelectionTest {
     fun wordAtIsNullWithoutWords() {
         assertEquals(null, selection("[ Laughs ]").wordAt(0))
     }
+
+    @Test
+    fun knowsWhenTheSelectionStartsASentence() {
+        val text = "-Hello?\n-Hi, it's Rachel. Are you OK? [ Laughs ] We'll see, Mark."
+        val s = selection(text)
+        s.clear()
+        fun startsAt(word: String): Boolean {
+            s.select(s.wordAt(text.indexOf(word))!!)
+            return s.startsSentence
+        }
+        assertTrue(startsAt("Hello"))
+        assertTrue(startsAt("Hi"))
+        assertFalse(startsAt("Rachel"))
+        assertTrue(startsAt("Are"))
+        assertTrue(startsAt("We'll"))
+        assertFalse(startsAt("Mark"))
+    }
+
+    @Test
+    fun nothingSelectedDoesNotStartASentence() {
+        val s = selection("Hold on.")
+        s.clear()
+        assertFalse(s.startsSentence)
+    }
 }
