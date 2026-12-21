@@ -6,7 +6,7 @@
 
     <string name="lingo_pref_category_lookup">Word lookup</string>
     <string name="lingo_pref_enabled_title">Word lookup in the player</string>
-    <string name="lingo_pref_enabled_summary">Hold OK during playback to pick words from the subtitle and translate them. Off: OK only plays and pauses</string>
+    <string name="lingo_pref_enabled_summary">Hold OK on the remote, or tap the subtitles on a touchscreen, to pick words and translate them. Off: OK and taps only pause and show the controls</string>
     <string name="lingo_pref_target_title">Translate into</string>
     <string name="lingo_pref_source_title">Subtitle language if unknown</string>
     <string name="lingo_pref_source_summary">Used when the subtitle track has no language tag: %s</string>
@@ -49,4 +49,11 @@
 
     <string name="lingo_btn_anki">AnkiDroid</string>
     <string name="lingo_updates_disabled">Updates are off in this build. Rebuild it from source (see BUILDING_LINGO.md)</string>
+    <string name="lingo_anki_install_title">AnkiDroid is not installed</string>
+    <string name="lingo_anki_install_message">Saved words stay in this app and are added to AnkiDroid once it is installed. AnkiDroid is free on Google Play (or %1$s).</string>
+    <string name="lingo_anki_install_message_tv">Saved words stay in this app and are added to AnkiDroid once it is installed. On Android TV, Google Play usually doesn\'t offer AnkiDroid: install the APK from %1$s (armeabi-v7a for 32-bit boxes like the Mi Box S), for example with a file manager or adb.</string>
+    <string name="lingo_anki_install_store">Open Google Play</string>
+    <string name="lingo_anki_install_store_detail">AnkiDroid Flashcards, free</string>
+    <string name="lingo_anki_install_turn_off">Don\'t add words to Anki</string>
+    <string name="lingo_anki_install_turn_off_detail">Words are only saved in this app. Turn it back on in Settings → Language learning</string>
 </resources>

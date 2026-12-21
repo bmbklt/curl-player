@@ -5,7 +5,7 @@
 
     <string name="lingo_pref_category_lookup">Перевод слов</string>
     <string name="lingo_pref_enabled_title">Перевод слов в плеере</string>
-    <string name="lingo_pref_enabled_summary">Удерживайте OK во время просмотра, чтобы выбрать слово в субтитрах и перевести его. Выключено: OK только ставит на паузу</string>
+    <string name="lingo_pref_enabled_summary">Удерживайте OK на пульте или нажмите на субтитры на сенсорном экране, чтобы выбрать слово и перевести его. Выключено: OK и нажатия только ставят на паузу и показывают управление</string>
     <string name="lingo_pref_target_title">Переводить на</string>
     <string name="lingo_pref_source_title">Язык субтитров, если не указан</string>
     <string name="lingo_pref_source_summary">Если у дорожки субтитров нет языка: %s</string>
@@ -48,4 +48,11 @@
 
     <string name="lingo_btn_anki">AnkiDroid</string>
     <string name="lingo_updates_disabled">Обновления в этой сборке выключены. Соберите её из исходников (см. BUILDING_LINGO.md)</string>
+    <string name="lingo_anki_install_title">AnkiDroid не установлен</string>
+    <string name="lingo_anki_install_message">Сохранённые слова остаются в приложении и попадут в AnkiDroid, когда вы его установите. AnkiDroid бесплатный, он есть в Google Play (или %1$s).</string>
+    <string name="lingo_anki_install_message_tv">Сохранённые слова остаются в приложении и попадут в AnkiDroid, когда вы его установите. На Android TV в Google Play обычно нет AnkiDroid: установите APK с %1$s (armeabi-v7a для 32-битных приставок вроде Mi Box S), например через файловый менеджер или adb.</string>
+    <string name="lingo_anki_install_store">Открыть Google Play</string>
+    <string name="lingo_anki_install_store_detail">AnkiDroid Flashcards, бесплатно</string>
+    <string name="lingo_anki_install_turn_off">Не добавлять слова в Anki</string>
+    <string name="lingo_anki_install_turn_off_detail">Слова будут сохраняться только в приложении. Включить снова: Настройки → Изучение языка</string>
 </resources>

@@ -19,4 +19,7 @@
     <string name="lingo_saved_no_permission" translatable="false">Saved on this device · allow access to AnkiDroid to add it</string>
     <string name="lingo_saved_anki_failed" translatable="false">Saved on this device · AnkiDroid error, will retry (%1$s)</string>
     <string name="lingo_pending_exported" translatable="false">Added %1$d saved word(s) to Anki</string>
+    <string name="lingo_touch_hint" translatable="false">Tap a word\u00A0\u00A0·\u00A0\u00A0drag across words for a phrase\u00A0\u00A0·\u00A0\u00A0tap the video to continue</string>
+    <string name="lingo_touch_pick_word" translatable="false">Tap a word to translate it</string>
+    <string name="lingo_touch_save" translatable="false">Save</string>
 </resources>

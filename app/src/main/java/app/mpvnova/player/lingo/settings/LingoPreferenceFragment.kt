@@ -7,8 +7,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.preference.EditTextPreference
 import androidx.preference.ListPreference
 import androidx.preference.Preference
+import androidx.preference.TwoStatePreference
 import app.mpvnova.player.R
 import app.mpvnova.player.lingo.anki.AnkiDroidExporter
+import app.mpvnova.player.lingo.anki.AnkiInstallPrompt
 import app.mpvnova.player.lingo.store.LearningStore
 import app.mpvnova.player.lingo.store.LingoDb
 import app.mpvnova.player.lingo.store.SavedTerm
@@ -49,7 +51,7 @@ class LingoPreferenceFragment : StyledPreferenceFragment(R.xml.pref_lingo) {
                 getString(R.string.lingo_pref_anki_deck_summary, settings.ankiDeckParent)
             }
         onClick(KEY_ANKI_OPEN) {
-            if (!AnkiDroidExporter.open(requireContext())) toast(getString(R.string.lingo_pref_anki_not_installed))
+            if (!AnkiDroidExporter.open(requireContext())) offerAnkiInstall()
         }
         onClick(KEY_SAVED_WORDS) { showSavedWords() }
         onClick(KEY_EXPORT_PENDING) { exportPending() }
@@ -133,12 +135,18 @@ class LingoPreferenceFragment : StyledPreferenceFragment(R.xml.pref_lingo) {
         }
     }
 
+    private fun offerAnkiInstall() {
+        AnkiInstallPrompt.show(requireContext(), settings) {
+            findPreference<TwoStatePreference>(LingoSettings.KEY_ANKI_ENABLED)?.isChecked = false
+        }
+    }
+
     private fun exportPending() {
         val context = requireContext()
         val exporter = AnkiDroidExporter(context, settings)
         when {
             !settings.ankiEnabled -> toast(getString(R.string.lingo_export_disabled))
-            !exporter.isInstalled() -> toast(getString(R.string.lingo_pref_anki_not_installed))
+            !exporter.isInstalled() -> offerAnkiInstall()
             !exporter.hasPermission() -> requestAnkiPermission.launch(AnkiDroidExporter.PERMISSION)
             else -> background(
                 work = {

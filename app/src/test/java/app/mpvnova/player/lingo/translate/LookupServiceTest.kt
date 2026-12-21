@@ -70,6 +70,22 @@ class LookupServiceTest {
     }
 
     @Test
+    fun emptySelectionTranslatesOnlyTheLine() {
+        val dictionary = FakeDictionary(mapOf("blew" to blewEntry))
+        val google = FakeTranslator("google", offline = false, prefix = "G")
+        val service = LookupService(listOf(dictionary), listOf(google), null, direct, direct)
+        val request = LookupRequest("", false, "She blew it.", pair)
+        val updates = run(service, request)
+        assertEquals(LookupState.SKIPPED, updates.first().entryState)
+        val last = updates.last()
+        assertNull(last.entry)
+        assertEquals(LookupState.SKIPPED, last.entryState)
+        assertEquals("G:She blew it.", last.lineTranslation)
+        assertEquals(0, dictionary.calls)
+        assertEquals(1, google.calls)
+    }
+
+    @Test
     fun firstUpdateIsLoading() {
         val service = LookupService(emptyList(), emptyList(), null, Executor { }, direct)
         val first = run(service, word("blow")).single()

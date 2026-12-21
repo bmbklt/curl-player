@@ -24,11 +24,27 @@ import app.mpvnova.player.lingo.translate.LookupState
  */
 class TranslationPanel(private val context: Context) {
 
+    private val scale = LingoUiScale.of(context)
+
     private val headerView = text(HEADER_SP, Color.WHITE, bold = true)
     private val sensesView = text(BODY_SP, Color.WHITE).apply { setLineSpacing(dp(SENSE_LINE_GAP_DP), 1f) }
     private val lineView = text(LINE_SP, LINE_COLOR)
     private val statusView = text(STATUS_SP, MUTED_COLOR)
     private val noteView = text(NOTE_SP, ACCENT_COLOR, bold = true)
+
+    /** Touch only: the remote saves with OK instead. */
+    private val saveButton = text(SAVE_SP, Color.BLACK, bold = true).apply {
+        setText(R.string.lingo_touch_save)
+        gravity = Gravity.CENTER
+        val padH = dp(SAVE_PADDING_H_DP).toInt()
+        val padV = dp(SAVE_PADDING_V_DP).toInt()
+        setPadding(padH, padV, padH, padV)
+        background = GradientDrawable().apply {
+            setColor(ACCENT_COLOR)
+            cornerRadius = dp(CORNER_DP)
+        }
+        visibility = View.GONE
+    }
 
     val view: LinearLayout = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
@@ -45,6 +61,13 @@ class TranslationPanel(private val context: Context) {
         addView(lineView, gapParams())
         addView(statusView, gapParams())
         addView(noteView, gapParams())
+        addView(saveButton, gapParams())
+    }
+
+    /** Shows the Save button (touch word mode) while a saveable lookup is shown. */
+    fun setSaveButton(onClick: (() -> Unit)?) {
+        saveButton.setOnClickListener(onClick?.let { action -> View.OnClickListener { action() } })
+        saveButton.visibility = if (onClick == null) View.GONE else View.VISIBLE
     }
 
     /** [note] is what happened to the term since (e.g. "Saved · added to Lingo::English"). */
@@ -60,9 +83,17 @@ class TranslationPanel(private val context: Context) {
 
     fun hide() {
         view.visibility = View.GONE
+        setSaveButton(null)
     }
 
     private fun header(result: LookupResult): CharSequence {
+        if (result.request.isLineOnly) {
+            return SpannableStringBuilder().appendStyled(
+                context.getString(R.string.lingo_touch_pick_word),
+                ForegroundColorSpan(MUTED_COLOR),
+                StyleSpan(Typeface.NORMAL),
+            )
+        }
         val entry = result.entry
         val out = SpannableStringBuilder(result.request.selection)
         entry?.baseForm?.let { out.append("  →  ", ForegroundColorSpan(MUTED_COLOR), EXCLUSIVE).append(it) }
@@ -83,6 +114,7 @@ class TranslationPanel(private val context: Context) {
     }
 
     private fun senses(result: LookupResult): CharSequence? {
+        if (result.request.isLineOnly) return null
         val failed = result.entryState == LookupState.FAILED
         val entry = result.entry ?: return context.getString(
             if (failed) R.string.lingo_lookup_failed else R.string.lingo_lookup_loading,
@@ -105,9 +137,12 @@ class TranslationPanel(private val context: Context) {
 
     private fun status(result: LookupResult): CharSequence? {
         val offline = result.entryState == LookupState.FALLBACK || result.lineState == LookupState.FALLBACK
-        val bothFailed = result.entryState == LookupState.FAILED && result.lineState == LookupState.FAILED
+        val entryFailedOrSkipped = result.entryState == LookupState.FAILED || result.request.isLineOnly
+        val bothFailed = entryFailedOrSkipped && result.lineState == LookupState.FAILED
         return when {
             bothFailed -> context.getString(R.string.lingo_status_unavailable)
+            result.lineState == LookupState.LOADING && result.request.isLineOnly ->
+                context.getString(R.string.lingo_status_translating_line)
             offline -> context.getString(R.string.lingo_status_offline)
             result.lineState == LookupState.LOADING && result.entry != null ->
                 context.getString(R.string.lingo_status_translating_line)
@@ -118,7 +153,7 @@ class TranslationPanel(private val context: Context) {
     private fun posLabel(pos: String): String = POS_LABELS[pos] ?: pos
 
     private fun text(sizeSp: Float, color: Int, bold: Boolean = false) = TextView(context).apply {
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp * scale)
         setTextColor(color)
         if (bold) typeface = Typeface.DEFAULT_BOLD
         gravity = Gravity.START
@@ -139,7 +174,7 @@ class TranslationPanel(private val context: Context) {
     }
 
     private fun dp(value: Float): Float =
-        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, context.resources.displayMetrics)
+        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value * scale, context.resources.displayMetrics)
 
     private companion object {
         const val WRAP = LinearLayout.LayoutParams.WRAP_CONTENT
@@ -154,6 +189,9 @@ class TranslationPanel(private val context: Context) {
         const val LINE_SP = 20f
         const val STATUS_SP = 13f
         const val NOTE_SP = 16f
+        const val SAVE_SP = 18f
+        const val SAVE_PADDING_H_DP = 20f
+        const val SAVE_PADDING_V_DP = 10f
         const val PADDING_H_DP = 22f
         const val PADDING_V_DP = 14f
         const val CORNER_DP = 12f

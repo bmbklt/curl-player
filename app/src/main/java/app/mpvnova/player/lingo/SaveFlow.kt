@@ -28,6 +28,8 @@ internal class SaveFlow(
     private val activity: MPVActivity,
     private val db: Lazy<LingoDb>,
     private val settings: Lazy<LingoSettings>,
+    /** Offers to install AnkiDroid (once per player session, see [onSaved]). */
+    private val offerAnkiInstall: () -> Unit,
     /** Shows a short status under the shown lookup. */
     private val showNote: (CharSequence) -> Unit,
 ) {
@@ -38,6 +40,7 @@ internal class SaveFlow(
     private val worker: Lazy<ExecutorService> = lazy { Executors.newSingleThreadExecutor() }
 
     private var askedForPermission = false
+    private var offeredInstall = false
 
     /** A card went to AnkiDroid while this player was open (main thread only). */
     private var addedToAnki = false
@@ -99,7 +102,13 @@ internal class SaveFlow(
                 activity.getString(R.string.lingo_saved_to_anki, export.deck)
             }
             export is ExportResult.Disabled -> activity.getString(R.string.lingo_saved_on_device)
-            export is ExportResult.NotInstalled -> activity.getString(R.string.lingo_saved_no_ankidroid)
+            export is ExportResult.NotInstalled -> {
+                if (!offeredInstall) {
+                    offeredInstall = true
+                    offerAnkiInstall()
+                }
+                activity.getString(R.string.lingo_saved_no_ankidroid)
+            }
             export is ExportResult.NoPermission -> {
                 requestAnkiPermission()
                 activity.getString(R.string.lingo_saved_no_permission)

@@ -6,6 +6,7 @@ import android.util.Log
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewConfiguration
+import androidx.activity.OnBackPressedCallback
 import app.mpvnova.player.BuildConfig
 import app.mpvnova.player.MPVActivity
 import app.mpvnova.player.R
@@ -31,6 +32,10 @@ import app.mpvnova.player.togglePauseFromUser
  * Key handling runs before mpvNova's own (see [handleKey]). Outside word mode only the
  * confirm key is touched, and only while the controls are hidden: a short press still
  * toggles pause (on release instead of on press), a long press opens word mode.
+ *
+ * With touch ([enterByTouch]) the line opens with nothing picked and its translation
+ * requested right away; tapping a word looks it up, dragging over words looks up the
+ * phrase, Save stores it, and a tap on the video closes word mode and resumes playback.
  */
 internal class WordMode(
     private val activity: MPVActivity,
@@ -44,7 +49,7 @@ internal class WordMode(
     private val onSave: (LookupResult, SubtitleTrackLine) -> Unit,
 ) {
     private val handler = Handler(Looper.getMainLooper())
-    private val overlay by lazy { WordPickerOverlay(activity) }
+    private val overlay by lazy { WordPickerOverlay(activity).also { it.touchListener = touchListener } }
     private val longPressTimeoutMs = ViewConfiguration.getLongPressTimeout().toLong()
 
     private var trackingConfirmPress = false
@@ -60,7 +65,34 @@ internal class WordMode(
     private var shownResult: LookupResult? = null
     private var note: CharSequence? = null
 
+    /** Opened with a tap: Save is a button, a tap on the video resumes. */
+    private var touchMode = false
+
     val isActive: Boolean get() = selection != null
+
+    /**
+     * The Back gesture on Android 16+ goes only to the back dispatcher, not through
+     * dispatchKeyEvent: close word mode there too. Registered after upstream's own
+     * callback, so it wins while enabled (only while word mode is open).
+     */
+    private val backCallback = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            if (isActive) exit(resume = false)
+        }
+    }
+
+    private val touchListener = object : WordPickerOverlay.TouchListener {
+        override fun onWordsTouched(from: Int, to: Int, done: Boolean) = onTouchSelect(from, to, done)
+
+        override fun onOutsideTap() {
+            if (isActive) exit(resume = true)
+        }
+    }
+
+    /** Call once the player is up (after upstream registered its back callback). */
+    fun attach() {
+        activity.onBackPressedDispatcher.addCallback(activity, backCallback)
+    }
 
     private val longPressRunnable = Runnable {
         if (!trackingConfirmPress) return@Runnable
@@ -186,27 +218,63 @@ internal class WordMode(
             !skipButtonVisible
     }
 
+    /**
+     * A tap on the subtitles: pause and open word mode with the line's translation on its
+     * way. Returns false (and changes nothing) when there is no line to pick from.
+     */
+    fun enterByTouch(): Boolean {
+        if (isActive || !activity.isBindingInitialized || !activity.activityIsForeground) return false
+        val (pickLine, pick) = currentLine() ?: return false
+        pick.clear()
+        open(pickLine, pick, touch = true)
+        onSelected(pick, pickLine)
+        return true
+    }
+
     private fun enter() {
+        val (pickLine, pick) = currentLine(toastIfNone = true) ?: return
+        open(pickLine, pick, touch = false)
+    }
+
+    private fun currentLine(toastIfNone: Boolean = false): Pair<SubtitleTrackLine, WordSelection>? {
         val position = mpvGetPropertyDouble("time-pos/full") ?: mpvGetPropertyDouble("time-pos")
         val pickLine = subtitles.lineForLookup(position)
         if (pickLine == null) {
-            activity.showToast(activity.getString(R.string.lingo_no_subtitle_line))
-            return
+            if (toastIfNone) activity.showToast(activity.getString(R.string.lingo_no_subtitle_line))
+            return null
         }
-        val tokens = tokenizer.tokenize(pickLine.text, pickLine.language)
-        val pick = WordSelection(pickLine.text, tokens)
+        val pick = WordSelection(pickLine.text, tokenizer.tokenize(pickLine.text, pickLine.language))
         if (pick.isEmpty) {
-            activity.showToast(activity.getString(R.string.lingo_no_words_in_line))
-            return
+            if (toastIfNone) activity.showToast(activity.getString(R.string.lingo_no_words_in_line))
+            return null
         }
+        return pickLine to pick
+    }
+
+    private fun open(pickLine: SubtitleTrackLine, pick: WordSelection, touch: Boolean) {
         line = pickLine
         selection = pick
+        touchMode = touch
+        backCallback.isEnabled = true
         mpvSetPropertyAsync("pause", true)
         previousSubVisibility = mpvGetPropertyBoolean("sub-visibility")
         mpvSetPropertyAsync("sub-visibility", false)
         hideControlsIfVisible()
-        overlay.show(activity.binding.root, pickLine.text, pick)
-        if (BuildConfig.DEBUG) Log.d(TAG, "word mode on [${pickLine.language}] \"${pickLine.text}\"")
+        overlay.show(activity.binding.root, pickLine.text, pick, touch)
+        if (BuildConfig.DEBUG) Log.d(TAG, "word mode on [${pickLine.language}] touch=$touch \"${pickLine.text}\"")
+    }
+
+    /** Finger on words [from]..[to]: highlight while dragging, look up on release. */
+    private fun onTouchSelect(from: Int, to: Int, done: Boolean) {
+        val current = selection ?: return
+        val pickLine = line ?: return
+        val changed = current.select(from, to)
+        if (changed) overlay.render()
+        if (!done) return
+        val shown = shownResult
+        if (!changed && shown != null && shown.request.selection == current.selectedText) return
+        onSelectionChanged()
+        onSelected(current, pickLine)
     }
 
     /** Shows (or refreshes) the lookup result above the line. */
@@ -216,6 +284,14 @@ internal class WordMode(
         shownResult = result
         overlay.translation.show(result, overlay.translationMaxWidthPx, note)
         overlay.setCanSave(result.entry != null)
+        overlay.translation.setSaveButton(if (touchMode && result.entry != null) ::saveShown else null)
+    }
+
+    /** Touch Save button: store the lookup shown for the current selection. */
+    private fun saveShown() {
+        val shown = shownResult ?: return
+        val pickLine = line ?: return
+        if (shown.entry != null && shown.request.selection == selection?.selectedText) onSave(shown, pickLine)
     }
 
     /** Shows what happened to the shown lookup (saving, saved, ...) under it. */
@@ -234,6 +310,8 @@ internal class WordMode(
     }
 
     private fun exit(resume: Boolean) {
+        backCallback.isEnabled = false
+        touchMode = false
         onSelectionChanged()
         shownResult = null
         note = null

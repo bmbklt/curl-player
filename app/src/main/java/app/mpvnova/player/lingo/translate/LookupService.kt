@@ -12,7 +12,7 @@ interface LookupCache {
 
 /** What the user asked to look up. */
 data class LookupRequest(
-    /** Selected word or phrase, as written in the line. */
+    /** Selected word or phrase, as written in the line; empty to translate only the line. */
     val selection: String,
     val isPhrase: Boolean,
     /** The whole subtitle line (single-line form). */
@@ -20,7 +20,10 @@ data class LookupRequest(
     val pair: LanguagePair,
     /** Translate [line] too (Settings → Translate the whole line). */
     val translateLine: Boolean = true,
-)
+) {
+    /** Touch word mode opens with no word picked yet: only the line is translated. */
+    val isLineOnly: Boolean get() = selection.isBlank()
+}
 
 enum class LookupState {
     LOADING,
@@ -69,7 +72,7 @@ class LookupService(
     fun lookup(request: LookupRequest, onUpdate: (LookupResult) -> Unit): Cancellable {
         val job = Job(request, onUpdate)
         job.publish()
-        worker.execute { job.resolveEntry() }
+        if (!request.isLineOnly) worker.execute { job.resolveEntry() }
         if (request.translateLine) worker.execute { job.resolveLine() }
         return Cancellable { job.cancelled = true }
     }
@@ -78,6 +81,7 @@ class LookupService(
         @Volatile var cancelled = false
         private var result = LookupResult(
             request,
+            entryState = if (request.isLineOnly) LookupState.SKIPPED else LookupState.LOADING,
             lineState = if (request.translateLine) LookupState.LOADING else LookupState.SKIPPED,
         )
         private val lock = Any()

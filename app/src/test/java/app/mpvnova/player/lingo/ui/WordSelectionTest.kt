@@ -81,4 +81,50 @@ class WordSelectionTest {
         assertFalse(s.next())
         assertFalse(s.extend())
     }
+
+    @Test
+    fun touchStartsEmptyAndPicksTheWordUnderTheFinger() {
+        val text = "You can't get away with it."
+        val s = selection(text)
+        s.clear()
+        assertFalse(s.hasSelection)
+        assertEquals("", s.selectedText)
+        // Inside "away", on the space after "get" (nearest word), and past the end.
+        assertTrue(s.select(s.wordAt(text.indexOf("way"))!!))
+        assertEquals("away", s.selectedText)
+        assertTrue(s.select(s.wordAt(text.indexOf(" away"))!!))
+        assertEquals("get", s.selectedText)
+        assertTrue(s.select(s.wordAt(text.length)!!))
+        assertEquals("it", s.selectedText)
+        assertFalse(s.isPhrase)
+    }
+
+    @Test
+    fun dragSelectsEveryWordBetweenInEitherDirection() {
+        val text = "You can't get away with it."
+        val s = selection(text)
+        s.clear()
+        val get = s.wordAt(text.indexOf("get"))!!
+        val with = s.wordAt(text.indexOf("with"))!!
+        assertTrue(s.select(with, get))
+        assertEquals("get away with", s.selectedText)
+        assertTrue(s.isPhrase)
+        assertFalse(s.select(get, with))
+    }
+
+    @Test
+    fun keysAfterClearStartFromTheFirstWord() {
+        val s = selection("Hold on, mate.")
+        s.clear()
+        assertFalse(s.shrink())
+        assertTrue(s.next())
+        assertEquals("Hold", s.selectedText)
+        assertTrue(s.next())
+        assertEquals("on", s.selectedText)
+    }
+
+    @Test
+    fun wordAtIsNullWithoutWords() {
+        assertEquals(null, selection("[ Laughs ]").wordAt(0))
+    }
 }

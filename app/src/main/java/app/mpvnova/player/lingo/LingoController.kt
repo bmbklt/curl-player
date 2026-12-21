@@ -8,9 +8,10 @@ import app.mpvnova.player.BuildConfig
 import app.mpvnova.player.MPVActivity
 import app.mpvnova.player.MpvEvent
 import app.mpvnova.player.MpvEventObserver
-import app.mpvnova.player.R
 import app.mpvnova.player.addMpvObserver
+import app.mpvnova.player.applyPlayerUiCustomization
 import app.mpvnova.player.lingo.anki.AnkiDroidExporter
+import app.mpvnova.player.lingo.anki.AnkiInstallPrompt
 import app.mpvnova.player.lingo.settings.LingoSettings
 import app.mpvnova.player.lingo.store.LingoDb
 import app.mpvnova.player.lingo.subtitle.SubtitleLineSource
@@ -27,7 +28,6 @@ import app.mpvnova.player.lingo.translate.providers.MlKitTranslator
 import app.mpvnova.player.lingo.ui.WordSelection
 import app.mpvnova.player.mpvSetPropertyAsync
 import app.mpvnova.player.removeMpvObserver
-import app.mpvnova.player.showToast
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -39,6 +39,8 @@ import java.util.concurrent.Executors
  *  - MPVActivity.dispatchKeyEvent: `lingo.handleKey(ev)` before mpvNova's own key handling
  *  - MPVActivityLifecycle.startPlayerForFile: `lingo.onPlayerInitialized()` once libmpv is up
  *  - MPVActivity.onDestroy: `lingo.onDestroy()` before libmpv is destroyed
+ *
+ * Touch needs no hook: [PlayerTouch] listens on the player's full-screen container.
  */
 internal class LingoController(private val activity: MPVActivity) {
 
@@ -56,7 +58,8 @@ internal class LingoController(private val activity: MPVActivity) {
     private val settings by lazy { LingoSettings(activity) }
     private val dbLazy = lazy { LingoDb(activity) }
     private val db by dbLazy
-    private val saveFlow: SaveFlow = SaveFlow(activity, dbLazy, lazy { settings }) { wordMode.showNote(it) }
+    private val saveFlow: SaveFlow =
+        SaveFlow(activity, dbLazy, lazy { settings }, ::offerAnkiInstall) { wordMode.showNote(it) }
     private val mlKit by lazy { MlKitTranslator() }
     private val worker: ExecutorService by lazy { Executors.newFixedThreadPool(LOOKUP_THREADS) }
 
@@ -74,6 +77,12 @@ internal class LingoController(private val activity: MPVActivity) {
     }
 
     private var currentLookup: Cancellable? = null
+
+    private val playerTouch = PlayerTouch(
+        activity,
+        lookupEnabled = { settings.enabled },
+        openWordMode = { wordMode.enterByTouch() },
+    )
 
     private val playerEvents = object : MpvEventObserver {
         override fun eventProperty(property: String) = Unit
@@ -105,6 +114,8 @@ internal class LingoController(private val activity: MPVActivity) {
         if (initialized) return
         initialized = true
         subtitles.attach()
+        wordMode.attach()
+        playerTouch.attach()
         addMpvObserver(playerEvents)
         activity.lifecycle.addObserver(lifecycleObserver)
     }
@@ -114,6 +125,7 @@ internal class LingoController(private val activity: MPVActivity) {
         if (!initialized) return
         initialized = false
         cancelLookup()
+        playerTouch.detach()
         worker.shutdownNow()
         if (activity.isFinishing) saveFlow.syncIfWanted()
         saveFlow.onDestroy()
@@ -131,16 +143,21 @@ internal class LingoController(private val activity: MPVActivity) {
     fun handleKey(ev: KeyEvent): Boolean =
         initialized && (wordMode.isActive || settings.enabled) && wordMode.handleKey(ev)
 
-    /** Whether the player bar shows the AnkiDroid button (setting on and AnkiDroid installed). */
-    fun isAnkiButtonAvailable(): Boolean = settings.ankiButton && AnkiDroidExporter.isInstalled(activity)
+    /**
+     * Whether the player bar shows the AnkiDroid button. It shows without AnkiDroid too and
+     * then offers to install it; "Don't add words to Anki" there hides it.
+     */
+    fun isAnkiButtonAvailable(): Boolean = settings.ankiButton && settings.ankiEnabled
 
-    /** AnkiDroid button: pause, then open AnkiDroid on top of the player. */
+    /** AnkiDroid button: pause, then open AnkiDroid on top of the player (or offer to install it). */
     fun openAnkiDroid() {
         wordMode.cancel()
         mpvSetPropertyAsync("pause", true)
-        if (!AnkiDroidExporter.open(activity)) {
-            activity.showToast(activity.getString(R.string.lingo_pref_anki_not_installed))
-        }
+        if (!AnkiDroidExporter.open(activity)) offerAnkiInstall()
+    }
+
+    private fun offerAnkiInstall() {
+        AnkiInstallPrompt.show(activity, settings) { activity.applyPlayerUiCustomization(force = true) }
     }
 
     private fun onWordSelected(selection: WordSelection, line: SubtitleTrackLine) {

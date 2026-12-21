@@ -40,6 +40,11 @@ class LingoSettings(context: Context) {
     /** Ask AnkiDroid to sync with AnkiWeb when leaving the player, if words were added. */
     val ankiSyncOnExit: Boolean get() = prefs.getBoolean(KEY_ANKI_SYNC_ON_EXIT, false)
 
+    /** "Don't add words to Anki" in the AnkiDroid install prompt. */
+    fun turnOffAnki() {
+        prefs.edit().putBoolean(KEY_ANKI_ENABLED, false).apply()
+    }
+
     private fun string(key: String): String? = prefs.getString(key, null)?.takeIf { it.isNotBlank() }
 
     companion object {

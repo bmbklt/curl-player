@@ -58,11 +58,19 @@ lingo/
                             ("Lingo::English", "Lingo::French"), tags; plain Kotlin, unit tested
     AnkiDroidExporter.kt    AnkiDroid's content provider used directly (no JitPack / GPL API library);
                             needs the runtime permission com.ichi2.anki.permission.READ_WRITE_DATABASE
+    AnkiInstallPrompt.kt    AnkiDroid missing: dialog with "Open Google Play" (GitHub APK link on TV, where Play
+                            usually lacks it) or "Don't add words to Anki"; from Save (once per playback), the
+                            player button and the settings actions
   SaveFlow.kt               save on a background thread, status in the panel, permission request,
                             retry of pending words whenever the player resumes
+  PlayerTouch.kt            phones/tablets (upstream has no touch in the player): tap on the lower 40% (subtitles)
+                            pauses and opens word mode with the line translation requested at once; other taps
+                            show/hide the controls. Listens on binding.outside, so no upstream hook
   ui/
-    WordPickerOverlay.kt    word chips with D-pad focus, phrase selection
-    TranslationPanel.kt     dictionary entry + line translation, Save, status ("offline", "model downloading")
+    WordPickerOverlay.kt    line with highlighted selection; D-pad keys, or touch: tap a word, drag for a phrase,
+                            tap outside the panels to resume
+    TranslationPanel.kt     dictionary entry + line translation, status, Save button (touch only)
+    LingoUiScale.kt         text/spacing factor: 1 on TVs and tablets, ~0.75 on phones
   settings/
     LingoSettings.kt        all Lingo switches in their own prefs file "lingo"; later provider order per role, DeepL/Google keys
     LingoPreferenceFragment.kt  "Изучение языка" settings card (first in Settings): lookup on/off, target and fallback
@@ -87,6 +95,7 @@ Rules that keep the multi-language path open:
 | 3 | `Dictionary` + `Translator` interfaces, `LookupService`, Google (unofficial) + ML Kit fallback, cache, `EnglishForms`, `TranslationPanel` | ✅ Done on the box (word ~1 s, line ~1.5 s, cached repeat instant); offline ML Kit path covered by unit tests only; confirmed with the real remote. Goal was: OK on "blow" shows meanings by part of speech, transcription and blow · blew · blown; "blew" finds "blow"; the line's Google translation appears too; offline shows ML Kit's one-word translation; adding a provider = one new class | 2–3M |
 | 4 | `LingoDb` v2, `LearningStore`, `AnkiNote`, `AnkiDroidExporter`, `SaveFlow` | ✅ On the box: OK on a shown lookup saves it, first save asks for AnkiDroid access, pending words go to AnkiDroid as soon as it's granted, deck "Lingo::English"; user confirmed after an AnkiWeb sync. Saved-words list moved to phase 5 | 2–4M |
 | 5 | Polish | Done on the device: settings card with every Lingo option, saved-words list (delete, send pending to AnkiDroid), translation cache clearing; AnkiDroid button in the player bar (after audio, can be hidden/reordered like upstream buttons, auto-hidden if AnkiDroid isn't installed); optional AnkiWeb sync on player exit (off by default); "Курл плеер" launcher banner; upstream updater off (`BuildConfig.UPSTREAM_UPDATES`); build + rebase guide in BUILDING_LINGO.md. Already handled: no line / picture-based subtitles (toast), two-line cues. Still open: touch support for phones/tablets | 1–2M |
+| 5b | Phones and tablets | Done (tested in the Pixel 2 emulator, Android 12): one tap on the subtitles pauses and shows the line translation, tap a word / drag over words to look up, Save button, tap the video to resume, Back closes (also via the back dispatcher for Android 16 gesture Back); taps elsewhere toggle the player controls (upstream has no touch support in the player); AnkiDroid install prompt (also on TV). Known: sentence-initial capitalised words get odd dictionary results ("Are" → noun "ар"); the system nav bar can stay visible after a dialog on phones | ~2M |
 | 6 | (later) official Google / DeepL / offline Wiktionary providers, more languages, reverse direction | Configure and go | ~1M each |
 
 ## Known risks
