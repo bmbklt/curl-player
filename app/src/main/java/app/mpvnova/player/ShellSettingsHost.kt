@@ -53,6 +53,7 @@ internal object ShellSettingsHost {
     private const val APPEARANCE_B_PAD_DP = 10
     private const val FOCUS_RETRY_MAX_ATTEMPTS = 4
     private val PREF_LIST_CATEGORIES = setOf(
+        SettingsCategory.LINGO,
         SettingsCategory.GENERAL,
         SettingsCategory.VIDEO,
         SettingsCategory.NETWORK,
@@ -80,6 +81,7 @@ internal object ShellSettingsHost {
     }
 
     fun createSettingsFragment(category: SettingsCategory): Fragment = when (category) {
+        SettingsCategory.LINGO -> app.mpvnova.player.lingo.settings.LingoPreferenceFragment()
         SettingsCategory.APPEARANCE -> AppearancePreference()
         SettingsCategory.GENERAL -> GeneralPreference()
         SettingsCategory.VIDEO -> VideoPreference()

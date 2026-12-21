@@ -21,6 +21,12 @@ internal data class SettingsCategoryDescriptor(
 internal object ShellSettingsCatalog {
     val entries: List<SettingsCategoryDescriptor> = listOf(
         SettingsCategoryDescriptor(
+            SettingsCategory.LINGO,
+            R.string.lingo_pref_header,
+            R.string.lingo_pref_header_summary,
+            R.drawable.lingo_ic_translate_24,
+        ),
+        SettingsCategoryDescriptor(
             SettingsCategory.APPEARANCE,
             R.string.pref_header_appearance,
             R.string.pref_header_appearance_summary,

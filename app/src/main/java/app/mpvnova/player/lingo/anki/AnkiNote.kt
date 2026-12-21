@@ -50,17 +50,17 @@ object AnkiNote {
     private const val SECONDS_PER_MINUTE = 60L
     private const val SECONDS_PER_HOUR = 3600L
 
-    /** One deck per subtitle language, e.g. "Lingo::English", "Lingo::French". */
-    fun deckName(sourceLanguage: String): String {
+    /** One deck per subtitle language under [parent], e.g. "Lingo::English", "Lingo::French". */
+    fun deckName(sourceLanguage: String, parent: String = DECK_PARENT): String {
         val name = Locale.forLanguageTag(sourceLanguage).getDisplayLanguage(Locale.ENGLISH)
             .takeIf { it.isNotBlank() && !it.equals(sourceLanguage, ignoreCase = true) }
             ?.replaceFirstChar { it.titlecase(Locale.ENGLISH) }
             ?: sourceLanguage
-        return "$DECK_PARENT::$name"
+        return "$parent::$name"
     }
 
-    fun tags(term: SavedTerm): Set<String> =
-        setOf("mpvNova_Lingo", "$DECK_PARENT::${term.sourceLanguage}-${term.targetLanguage}")
+    fun tags(term: SavedTerm, parent: String = DECK_PARENT): Set<String> =
+        setOf("mpvNova_Lingo", "$parent::${term.sourceLanguage}-${term.targetLanguage}")
 
     /** Field values in [FIELDS] order, as HTML. */
     fun fields(term: SavedTerm): List<String> = listOf(

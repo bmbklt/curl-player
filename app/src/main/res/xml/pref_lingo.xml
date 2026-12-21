@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- mpvNova Lingo settings. Stored in the "lingo" preferences file (LingoPreferenceFragment);
+     keys match LingoSettings. -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
+        android:title="@string/lingo_pref_category_lookup">
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            app:iconSpaceReserved="false"
+            android:key="lingo_enabled"
+            android:title="@string/lingo_pref_enabled_title"
+            android:summary="@string/lingo_pref_enabled_summary" />
+
+        <ListPreference
+            android:defaultValue="ru"
+            app:iconSpaceReserved="false"
+            android:dependency="lingo_enabled"
+            android:key="target_language"
+            android:title="@string/lingo_pref_target_title"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            android:defaultValue="en"
+            app:iconSpaceReserved="false"
+            android:dependency="lingo_enabled"
+            android:key="fallback_source_language"
+            android:title="@string/lingo_pref_source_title"
+            android:summary="@string/lingo_pref_source_summary" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            app:iconSpaceReserved="false"
+            android:dependency="lingo_enabled"
+            android:key="translate_line"
+            android:title="@string/lingo_pref_translate_line_title"
+            android:summary="@string/lingo_pref_translate_line_summary" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            app:iconSpaceReserved="false"
+            android:dependency="lingo_enabled"
+            android:key="offline_fallback"
+            android:title="@string/lingo_pref_offline_title"
+            android:summary="@string/lingo_pref_offline_summary" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
+        android:title="@string/lingo_pref_category_anki">
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            app:iconSpaceReserved="false"
+            android:key="anki_enabled"
+            android:title="@string/lingo_pref_anki_enabled_title"
+            android:summary="@string/lingo_pref_anki_enabled_summary" />
+
+        <EditTextPreference
+            android:defaultValue="Lingo"
+            app:iconSpaceReserved="false"
+            android:dependency="anki_enabled"
+            android:key="anki_deck_parent"
+            android:title="@string/lingo_pref_anki_deck_title" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            app:iconSpaceReserved="false"
+            android:dependency="anki_enabled"
+            android:key="anki_sync_on_exit"
+            android:title="@string/lingo_pref_anki_sync_title"
+            android:summary="@string/lingo_pref_anki_sync_summary" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            app:iconSpaceReserved="false"
+            android:key="anki_button"
+            android:title="@string/lingo_pref_anki_button_title"
+            android:summary="@string/lingo_pref_anki_button_summary" />
+
+        <Preference
+            app:iconSpaceReserved="false"
+            android:key="anki_open"
+            android:title="@string/lingo_pref_anki_open_title" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
+        android:title="@string/lingo_pref_category_words">
+
+        <Preference
+            app:iconSpaceReserved="false"
+            android:key="saved_words"
+            android:title="@string/lingo_pref_saved_words_title" />
+
+        <Preference
+            app:iconSpaceReserved="false"
+            android:key="export_pending"
+            android:title="@string/lingo_pref_export_pending_title" />
+
+        <Preference
+            app:iconSpaceReserved="false"
+            android:key="clear_cache"
+            android:title="@string/lingo_pref_clear_cache_title" />
+
+    </PreferenceCategory>
+
+</PreferenceScreen>

@@ -436,6 +436,7 @@ private fun MPVActivity.playerBarControlView(control: PlayerBarControl): View = 
     PlayerBarControl.CHAPTERS -> binding.nextChapterBtn
     PlayerBarControl.SUBTITLES -> binding.cycleSubsBtn
     PlayerBarControl.AUDIO -> binding.cycleAudioBtn
+    PlayerBarControl.LINGO_ANKI -> binding.lingoAnkiBtn
     PlayerBarControl.SETTINGS -> binding.topMenuBtn
     PlayerBarControl.PREVIOUS -> binding.prevBtn
     PlayerBarControl.NEXT -> binding.nextBtn
@@ -526,6 +527,7 @@ private fun MPVActivity.dynamicPlayerControlAvailability(control: PlayerBarContr
     PlayerBarControl.CHAPTERS -> playbackSession.cachedChapters.isNotEmpty()
     PlayerBarControl.PICTURE_IN_PICTURE -> isPictureInPictureActionAvailable()
     PlayerBarControl.SEARCH_SUBTITLES -> OpenSubtitlesSettings.isAvailable(this)
+    PlayerBarControl.LINGO_ANKI -> lingo.isAnkiButtonAvailable()
     else -> true
 }
 

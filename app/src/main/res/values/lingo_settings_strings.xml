@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- mpvNova Lingo: settings section and player button. Russian in values-ru. -->
+    <string name="lingo_pref_header">Language learning</string>
+    <string name="lingo_pref_header_summary">Word lookup in subtitles, translation, AnkiDroid</string>
+
+    <string name="lingo_pref_category_lookup">Word lookup</string>
+    <string name="lingo_pref_enabled_title">Word lookup in the player</string>
+    <string name="lingo_pref_enabled_summary">Hold OK during playback to pick words from the subtitle and translate them. Off: OK only plays and pauses</string>
+    <string name="lingo_pref_target_title">Translate into</string>
+    <string name="lingo_pref_source_title">Subtitle language if unknown</string>
+    <string name="lingo_pref_source_summary">Used when the subtitle track has no language tag: %s</string>
+    <string name="lingo_pref_translate_line_title">Translate the whole line</string>
+    <string name="lingo_pref_translate_line_summary">Show the translation of the subtitle line under the word</string>
+    <string name="lingo_pref_offline_title">Offline translation</string>
+    <string name="lingo_pref_offline_summary">When there is no internet, translate words with ML Kit (downloads about 30 MB per language)</string>
+
+    <string name="lingo_pref_category_anki">AnkiDroid</string>
+    <string name="lingo_pref_anki_enabled_title">Add saved words to AnkiDroid</string>
+    <string name="lingo_pref_anki_enabled_summary">Off: words are kept on this device and sent when you turn it back on</string>
+    <string name="lingo_pref_anki_deck_title">Deck</string>
+    <string name="lingo_pref_anki_deck_summary">%1$s (words from English go to %1$s::English)</string>
+    <string name="lingo_pref_anki_sync_title">Sync with AnkiWeb after watching</string>
+    <string name="lingo_pref_anki_sync_summary">When you leave the player after adding words, AnkiDroid opens and syncs</string>
+    <string name="lingo_pref_anki_button_title">AnkiDroid button in the player</string>
+    <string name="lingo_pref_anki_button_summary">A button next to subtitles and audio that opens AnkiDroid</string>
+    <string name="lingo_pref_anki_open_title">Open AnkiDroid</string>
+    <string name="lingo_pref_anki_not_installed">AnkiDroid is not installed</string>
+
+    <string name="lingo_pref_category_words">Saved words</string>
+    <string name="lingo_pref_saved_words_title">Saved words</string>
+    <string name="lingo_pref_saved_words_summary">%1$d saved · %2$d waiting for AnkiDroid</string>
+    <string name="lingo_pref_saved_words_empty">No saved words yet</string>
+    <string name="lingo_saved_word_in_anki">In AnkiDroid</string>
+    <string name="lingo_saved_word_pending">Waiting for AnkiDroid</string>
+    <string name="lingo_delete_word_title">Delete «%1$s»?</string>
+    <string name="lingo_delete_word_message">The word is removed from this device. A card already in AnkiDroid stays there.</string>
+    <string name="lingo_delete_word_confirm">Delete</string>
+    <string name="lingo_pref_export_pending_title">Send waiting words to AnkiDroid</string>
+    <string name="lingo_export_result">Sent to AnkiDroid: %1$d</string>
+    <string name="lingo_export_nothing">Nothing waiting</string>
+    <string name="lingo_export_disabled">Adding to AnkiDroid is turned off</string>
+    <string name="lingo_export_failed">AnkiDroid error: %1$s</string>
+    <string name="lingo_pref_clear_cache_title">Clear translation cache</string>
+    <string name="lingo_pref_clear_cache_summary">Saved lookups: %1$d. Repeated words are shown instantly from here</string>
+    <string name="lingo_clear_cache_message">Words will be fetched from the internet again. Saved words are not affected.</string>
+    <string name="lingo_clear_cache_confirm">Clear</string>
+    <string name="lingo_cache_cleared">Translation cache cleared</string>
+
+    <string name="lingo_btn_anki">AnkiDroid</string>
+    <string name="lingo_updates_disabled">Updates are off in this build. Rebuild it from source (see BUILDING_LINGO.md)</string>
+</resources>

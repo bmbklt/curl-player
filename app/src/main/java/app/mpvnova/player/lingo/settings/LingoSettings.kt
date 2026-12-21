@@ -4,26 +4,65 @@ import android.content.Context
 import android.content.SharedPreferences
 
 /**
- * Lingo preferences, kept in their own file so they never mix with upstream settings.
- * There is no settings screen yet (phase 5); the defaults are English subtitles -> Russian.
+ * Lingo preferences, kept in their own file ([FILE]) so they never mix with upstream settings.
+ * Edited in Settings → Language learning (LingoPreferenceFragment, res/xml/pref_lingo.xml);
+ * the keys below must match that XML.
  */
 class LingoSettings(context: Context) {
     private val prefs: SharedPreferences =
         context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
+    /** Long-press OK in the player opens word mode. Off: OK behaves exactly as upstream. */
+    val enabled: Boolean get() = prefs.getBoolean(KEY_ENABLED, true)
+
     /** Language translations are shown in (ISO 639-1). */
-    val targetLanguage: String
-        get() = prefs.getString(KEY_TARGET_LANGUAGE, null)?.takeIf { it.isNotBlank() } ?: DEFAULT_TARGET_LANGUAGE
+    val targetLanguage: String get() = string(KEY_TARGET_LANGUAGE) ?: DEFAULT_TARGET_LANGUAGE
 
     /** Used when a subtitle track has no language tag and the title gives no hint. */
-    val fallbackSourceLanguage: String
-        get() = prefs.getString(KEY_FALLBACK_SOURCE, null)?.takeIf { it.isNotBlank() } ?: DEFAULT_SOURCE_LANGUAGE
+    val fallbackSourceLanguage: String get() = string(KEY_FALLBACK_SOURCE) ?: DEFAULT_SOURCE_LANGUAGE
 
-    private companion object {
+    /** Translate the whole subtitle line together with the word. */
+    val translateLine: Boolean get() = prefs.getBoolean(KEY_TRANSLATE_LINE, true)
+
+    /** Use ML Kit (models downloaded per language) when online translation fails. */
+    val offlineFallback: Boolean get() = prefs.getBoolean(KEY_OFFLINE_FALLBACK, true)
+
+    /** Add saved words to AnkiDroid. Off: words stay on the device and are sent once it's on again. */
+    val ankiEnabled: Boolean get() = prefs.getBoolean(KEY_ANKI_ENABLED, true)
+
+    /** Show the "open AnkiDroid" button in the player bar (only if AnkiDroid is installed). */
+    val ankiButton: Boolean get() = prefs.getBoolean(KEY_ANKI_BUTTON, true)
+
+    /** Parent deck; words go to "<parent>::<language>", e.g. "Lingo::English". */
+    val ankiDeckParent: String
+        get() = string(KEY_ANKI_DECK)?.trim()?.trim(':')?.takeIf { it.isNotBlank() } ?: DEFAULT_DECK_PARENT
+
+    /** Ask AnkiDroid to sync with AnkiWeb when leaving the player, if words were added. */
+    val ankiSyncOnExit: Boolean get() = prefs.getBoolean(KEY_ANKI_SYNC_ON_EXIT, false)
+
+    private fun string(key: String): String? = prefs.getString(key, null)?.takeIf { it.isNotBlank() }
+
+    companion object {
         const val FILE = "lingo"
+
+        const val KEY_ENABLED = "lingo_enabled"
         const val KEY_TARGET_LANGUAGE = "target_language"
         const val KEY_FALLBACK_SOURCE = "fallback_source_language"
+        const val KEY_TRANSLATE_LINE = "translate_line"
+        const val KEY_OFFLINE_FALLBACK = "offline_fallback"
+        const val KEY_ANKI_ENABLED = "anki_enabled"
+        const val KEY_ANKI_BUTTON = "anki_button"
+        const val KEY_ANKI_DECK = "anki_deck_parent"
+        const val KEY_ANKI_SYNC_ON_EXIT = "anki_sync_on_exit"
+
         const val DEFAULT_TARGET_LANGUAGE = "ru"
         const val DEFAULT_SOURCE_LANGUAGE = "en"
+        const val DEFAULT_DECK_PARENT = "Lingo"
+
+        /** Languages offered in the settings lists (ISO 639-1); names come from the system locale. */
+        val LANGUAGES = listOf(
+            "ru", "en", "uk", "be", "kk", "de", "fr", "es", "it", "pt", "pl", "cs",
+            "nl", "sv", "fi", "tr", "el", "he", "ar", "hi", "zh", "ja", "ko",
+        )
     }
 }

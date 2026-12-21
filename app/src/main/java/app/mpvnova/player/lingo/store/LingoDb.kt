@@ -3,6 +3,7 @@ package app.mpvnova.player.lingo.store
 import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
+import android.database.DatabaseUtils
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import app.mpvnova.player.lingo.translate.LookupCache
@@ -75,6 +76,25 @@ class LingoDb(context: Context) :
     override fun pendingExport(): List<SavedTerm> =
         readableDatabase.query(SAVED, null, "anki_note_id IS NULL", null, null, null, "created_at")
             .use { cursor -> buildList { while (cursor.moveToNext()) add(cursor.toSavedTerm()) } }
+
+    /** Saved terms, newest first. */
+    fun listSaved(): List<SavedTerm> =
+        readableDatabase.query(SAVED, null, null, null, null, null, "created_at DESC")
+            .use { cursor -> buildList { while (cursor.moveToNext()) add(cursor.toSavedTerm()) } }
+
+    fun deleteSaved(id: Long) {
+        writableDatabase.delete(SAVED, "id = ?", arrayOf(id.toString()))
+    }
+
+    fun countSaved(): Long = DatabaseUtils.queryNumEntries(readableDatabase, SAVED)
+
+    fun countPending(): Long = DatabaseUtils.queryNumEntries(readableDatabase, SAVED, "anki_note_id IS NULL")
+
+    fun countCached(): Long = DatabaseUtils.queryNumEntries(readableDatabase, "lookup_cache")
+
+    fun clearCache() {
+        writableDatabase.delete("lookup_cache", null, null)
+    }
 
     private fun Cursor.toSavedTerm() = SavedTerm(
         id = long("id")!!,

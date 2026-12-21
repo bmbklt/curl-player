@@ -7,6 +7,7 @@ import app.mpvnova.player.MPVActivity
 import app.mpvnova.player.R
 import app.mpvnova.player.lingo.anki.AnkiDroidExporter
 import app.mpvnova.player.lingo.anki.ExportResult
+import app.mpvnova.player.lingo.settings.LingoSettings
 import app.mpvnova.player.lingo.store.LearningStore
 import app.mpvnova.player.lingo.store.LingoDb
 import app.mpvnova.player.lingo.store.SaveOutcome
@@ -26,16 +27,20 @@ import kotlin.math.roundToLong
 internal class SaveFlow(
     private val activity: MPVActivity,
     private val db: Lazy<LingoDb>,
+    private val settings: Lazy<LingoSettings>,
     /** Shows a short status under the shown lookup. */
     private val showNote: (CharSequence) -> Unit,
 ) {
-    private val exporter by lazy { AnkiDroidExporter(activity) }
+    private val exporter by lazy { AnkiDroidExporter(activity, settings.value) }
     private val store by lazy { LearningStore(db.value, exporter) }
 
     /** One thread: saves and exports run in order and never race each other. */
     private val worker: Lazy<ExecutorService> = lazy { Executors.newSingleThreadExecutor() }
 
     private var askedForPermission = false
+
+    /** A card went to AnkiDroid while this player was open (main thread only). */
+    private var addedToAnki = false
 
     fun save(result: LookupResult, line: SubtitleTrackLine) {
         val positionMs = line.startSec?.let { (it * MS_PER_SECOND).roundToLong() }
@@ -55,7 +60,7 @@ internal class SaveFlow(
 
     /** Sends words saved while AnkiDroid was unreachable. Cheap when there is nothing to do. */
     fun exportPending() {
-        if (!exporter.isInstalled() || !exporter.hasPermission()) return
+        if (!settings.value.ankiEnabled || !exporter.isInstalled() || !exporter.hasPermission()) return
         worker.value.execute {
             val added = try {
                 store.exportPending()
@@ -65,8 +70,18 @@ internal class SaveFlow(
             }
             if (BuildConfig.DEBUG) Log.d(TAG, "exported $added pending word(s)")
             if (added > 0) {
-                activity.runOnUiThread { showNote(activity.getString(R.string.lingo_pending_exported, added)) }
+                activity.runOnUiThread {
+                    addedToAnki = true
+                    showNote(activity.getString(R.string.lingo_pending_exported, added))
+                }
             }
+        }
+    }
+
+    /** Leaving the player: let AnkiDroid sync the new cards if the setting asks for it. */
+    fun syncIfWanted() {
+        if (addedToAnki && settings.value.ankiEnabled && settings.value.ankiSyncOnExit) {
+            AnkiDroidExporter.requestSync(activity.applicationContext)
         }
     }
 
@@ -79,7 +94,11 @@ internal class SaveFlow(
         val text = when {
             outcome == null -> activity.getString(R.string.lingo_save_failed)
             export == null -> activity.getString(R.string.lingo_already_saved_in_anki)
-            export is ExportResult.Added -> activity.getString(R.string.lingo_saved_to_anki, export.deck)
+            export is ExportResult.Added -> {
+                addedToAnki = true
+                activity.getString(R.string.lingo_saved_to_anki, export.deck)
+            }
+            export is ExportResult.Disabled -> activity.getString(R.string.lingo_saved_on_device)
             export is ExportResult.NotInstalled -> activity.getString(R.string.lingo_saved_no_ankidroid)
             export is ExportResult.NoPermission -> {
                 requestAnkiPermission()

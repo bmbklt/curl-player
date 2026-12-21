@@ -7,6 +7,9 @@ android {
         // Own app ID so the fork installs next to upstream mpvNova.
         // Upstream's debug build type appends '.debug' -> app.mpvnova.lingo.debug
         applicationId = 'app.mpvnova.lingo'
+        // Upstream's in-app updater would offer upstream mpvNova builds: off in the fork
+        // (guard at the top of AppUpdateManager.checkForUpdates).
+        buildConfigField 'boolean', 'UPSTREAM_UPDATES', 'false'
     }
 }
 

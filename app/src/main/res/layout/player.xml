@@ -262,6 +262,17 @@
                         app:srcCompat="@drawable/ic_audiotrack_black_24dp"
                         app:tint="@color/tv_text" />
 
+                    <!-- mpvNova Lingo: open AnkiDroid -->
+                    <app.mpvnova.player.ShadowImageButton
+                        android:id="@+id/lingoAnkiBtn"
+                        style="@style/MpvPlayer.ButtonBarIconButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:visibility="gone"
+                        android:contentDescription="@string/lingo_btn_anki"
+                        app:srcCompat="@drawable/lingo_ic_anki_24"
+                        app:tint="@color/tv_text" />
+
                     <Button
                         android:id="@+id/cycleSpeedBtn"
                         style="?buttonBarButtonStyle"

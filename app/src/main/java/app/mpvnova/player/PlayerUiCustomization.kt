@@ -171,6 +171,7 @@ internal enum class PlayerBarControl(
     CHAPTERS("chapters", R.id.nextChapterBtn, R.string.chapter_button, false),
     SUBTITLES("subtitles", R.id.cycleSubsBtn, R.string.track_subs, false),
     AUDIO("audio", R.id.cycleAudioBtn, R.string.track_audio, false),
+    LINGO_ANKI("lingo_anki", R.id.lingoAnkiBtn, R.string.lingo_btn_anki, true), // mpvNova Lingo
     SETTINGS("settings", R.id.topMenuBtn, R.string.action_settings, false),
     PREVIOUS("previous", R.id.prevBtn, R.string.dialog_prev, true),
     NEXT("next", R.id.nextBtn, R.string.dialog_next, true),
@@ -763,6 +764,9 @@ internal object PlayerUiCustomizationStore {
         }
         if (PlayerBarControl.PICTURE_IN_PICTURE !in migrated) {
             migrated += PlayerBarControl.PICTURE_IN_PICTURE
+        }
+        if (PlayerBarControl.LINGO_ANKI !in migrated) { // mpvNova Lingo: next to audio, not at the end
+            migrated.add(migrated.indexOf(PlayerBarControl.AUDIO) + 1, PlayerBarControl.LINGO_ANKI)
         }
         return migrated
     }

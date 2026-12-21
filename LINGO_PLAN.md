@@ -64,7 +64,10 @@ lingo/
     WordPickerOverlay.kt    word chips with D-pad focus, phrase selection
     TranslationPanel.kt     dictionary entry + line translation, Save, status ("offline", "model downloading")
   settings/
-    LingoSettings.kt        target language, fallback source language; later provider order per role, DeepL/Google keys, deck name template
+    LingoSettings.kt        all Lingo switches in their own prefs file "lingo"; later provider order per role, DeepL/Google keys
+    LingoPreferenceFragment.kt  "Изучение языка" settings card (first in Settings): lookup on/off, target and fallback
+                            language, line translation, offline fallback, Anki on/off, deck, sync on exit, player
+                            button, saved-words list with delete, send pending, clear cache
 ```
 
 Rules that keep the multi-language path open:
@@ -83,7 +86,7 @@ Rules that keep the multi-language path open:
 | 2 | Word mode: `LingoController`, `WordMode`, `BreakIteratorTokenizer`, `WordPickerOverlay`, key hook | ✅ Done: long-press OK (controls hidden) opens word mode; ◀ ▶ word, ▲ ▼ phrase, OK confirm (placeholder toast), Back closes (stays paused), Play/Pause closes and resumes; short OK still toggles pause; with controls shown OK behaves as upstream; confirmed with the real remote | 2–4M |
 | 3 | `Dictionary` + `Translator` interfaces, `LookupService`, Google (unofficial) + ML Kit fallback, cache, `EnglishForms`, `TranslationPanel` | ✅ Done on the box (word ~1 s, line ~1.5 s, cached repeat instant); offline ML Kit path covered by unit tests only; confirmed with the real remote. Goal was: OK on "blow" shows meanings by part of speech, transcription and blow · blew · blown; "blew" finds "blow"; the line's Google translation appears too; offline shows ML Kit's one-word translation; adding a provider = one new class | 2–3M |
 | 4 | `LingoDb` v2, `LearningStore`, `AnkiNote`, `AnkiDroidExporter`, `SaveFlow` | ✅ On the box: OK on a shown lookup saves it, first save asks for AnkiDroid access, pending words go to AnkiDroid as soon as it's granted, deck "Lingo::English"; user confirmed after an AnkiWeb sync. Saved-words list moved to phase 5 | 2–4M |
-| 5 | Polish | Saved-words list on the TV (browse, delete, retry); settings screen (target language, AnkiWeb sync on player exit?); edge cases (no/picture-based subtitles, two-line cues, long lines); speed on the TV box; distinct launcher banner; **disable the upstream in-app updater** (it would offer the upstream APK); rebase guide | 1–2M |
+| 5 | Polish | Done on the device: settings card with every Lingo option, saved-words list (delete, send pending to AnkiDroid), translation cache clearing; AnkiDroid button in the player bar (after audio, can be hidden/reordered like upstream buttons, auto-hidden if AnkiDroid isn't installed); optional AnkiWeb sync on player exit (off by default); "Курл плеер" launcher banner; upstream updater off (`BuildConfig.UPSTREAM_UPDATES`); build + rebase guide in BUILDING_LINGO.md. Already handled: no line / picture-based subtitles (toast), two-line cues. Still open: touch support for phones/tablets | 1–2M |
 | 6 | (later) official Google / DeepL / offline Wiktionary providers, more languages, reverse direction | Configure and go | ~1M each |
 
 ## Known risks

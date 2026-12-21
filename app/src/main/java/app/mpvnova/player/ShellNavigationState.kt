@@ -20,19 +20,21 @@ enum class MainSection(val prefValue: String) {
 
 enum class FocusZone { RAIL, PANE }
 
+// index = position in ShellSettingsCatalog; mpvNova Lingo inserted LINGO first.
 enum class SettingsCategory(val index: Int) {
-    APPEARANCE(0),
-    GENERAL(1),
-    VIDEO(2),
-    NETWORK(3),
-    PLAYER_UI(4),
-    DEVELOPER(5),
-    ADVANCED(6),
-    SUPPORT_DIAGNOSTICS(7),
-    APP_UPDATES(8),
-    RELEASE_NOTES_HISTORY(9),
-    SUPPORT_MPVNOVA(10),
-    ABOUT_MPVNOVA(11);
+    LINGO(0),
+    APPEARANCE(1),
+    GENERAL(2),
+    VIDEO(3),
+    NETWORK(4),
+    PLAYER_UI(5),
+    DEVELOPER(6),
+    ADVANCED(7),
+    SUPPORT_DIAGNOSTICS(8),
+    APP_UPDATES(9),
+    RELEASE_NOTES_HISTORY(10),
+    SUPPORT_MPVNOVA(11),
+    ABOUT_MPVNOVA(12);
 
     companion object {
         fun fromIndexOrNull(index: Int): SettingsCategory? =

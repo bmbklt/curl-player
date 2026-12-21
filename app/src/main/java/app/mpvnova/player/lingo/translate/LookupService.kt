@@ -18,9 +18,19 @@ data class LookupRequest(
     /** The whole subtitle line (single-line form). */
     val line: String,
     val pair: LanguagePair,
+    /** Translate [line] too (Settings → Translate the whole line). */
+    val translateLine: Boolean = true,
 )
 
-enum class LookupState { LOADING, DONE, FALLBACK, FAILED }
+enum class LookupState {
+    LOADING,
+    DONE,
+    FALLBACK,
+    FAILED,
+
+    /** Not asked for (the line translation is turned off). */
+    SKIPPED,
+}
 
 /** Progressive result: the word part and the line part arrive independently. */
 data class LookupResult(
@@ -60,13 +70,16 @@ class LookupService(
         val job = Job(request, onUpdate)
         job.publish()
         worker.execute { job.resolveEntry() }
-        worker.execute { job.resolveLine() }
+        if (request.translateLine) worker.execute { job.resolveLine() }
         return Cancellable { job.cancelled = true }
     }
 
     private inner class Job(private val request: LookupRequest, private val onUpdate: (LookupResult) -> Unit) {
         @Volatile var cancelled = false
-        private var result = LookupResult(request)
+        private var result = LookupResult(
+            request,
+            lineState = if (request.translateLine) LookupState.LOADING else LookupState.SKIPPED,
+        )
         private val lock = Any()
 
         fun publish() {

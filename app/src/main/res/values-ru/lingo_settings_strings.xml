@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lingo_pref_header">Изучение языка</string>
+    <string name="lingo_pref_header_summary">Перевод слов из субтитров, AnkiDroid</string>
+
+    <string name="lingo_pref_category_lookup">Перевод слов</string>
+    <string name="lingo_pref_enabled_title">Перевод слов в плеере</string>
+    <string name="lingo_pref_enabled_summary">Удерживайте OK во время просмотра, чтобы выбрать слово в субтитрах и перевести его. Выключено: OK только ставит на паузу</string>
+    <string name="lingo_pref_target_title">Переводить на</string>
+    <string name="lingo_pref_source_title">Язык субтитров, если не указан</string>
+    <string name="lingo_pref_source_summary">Если у дорожки субтитров нет языка: %s</string>
+    <string name="lingo_pref_translate_line_title">Переводить всю строку</string>
+    <string name="lingo_pref_translate_line_summary">Показывать перевод строки субтитров под словом</string>
+    <string name="lingo_pref_offline_title">Офлайн-перевод</string>
+    <string name="lingo_pref_offline_summary">Без интернета переводить слова через ML Kit (около 30 МБ на язык)</string>
+
+    <string name="lingo_pref_category_anki">AnkiDroid</string>
+    <string name="lingo_pref_anki_enabled_title">Добавлять слова в AnkiDroid</string>
+    <string name="lingo_pref_anki_enabled_summary">Выключено: слова сохраняются на устройстве и будут отправлены, когда включите снова</string>
+    <string name="lingo_pref_anki_deck_title">Колода</string>
+    <string name="lingo_pref_anki_deck_summary">%1$s (слова из английского попадут в %1$s::English)</string>
+    <string name="lingo_pref_anki_sync_title">Синхронизировать с AnkiWeb после просмотра</string>
+    <string name="lingo_pref_anki_sync_summary">Если вы добавили слова, при выходе из плеера откроется AnkiDroid и синхронизируется</string>
+    <string name="lingo_pref_anki_button_title">Кнопка AnkiDroid в плеере</string>
+    <string name="lingo_pref_anki_button_summary">Кнопка рядом с субтитрами и звуком, открывает AnkiDroid</string>
+    <string name="lingo_pref_anki_open_title">Открыть AnkiDroid</string>
+    <string name="lingo_pref_anki_not_installed">AnkiDroid не установлен</string>
+
+    <string name="lingo_pref_category_words">Сохранённые слова</string>
+    <string name="lingo_pref_saved_words_title">Сохранённые слова</string>
+    <string name="lingo_pref_saved_words_summary">Сохранено: %1$d · ждут отправки в AnkiDroid: %2$d</string>
+    <string name="lingo_pref_saved_words_empty">Пока нет сохранённых слов</string>
+    <string name="lingo_saved_word_in_anki">В AnkiDroid</string>
+    <string name="lingo_saved_word_pending">Ждёт отправки в AnkiDroid</string>
+    <string name="lingo_delete_word_title">Удалить «%1$s»?</string>
+    <string name="lingo_delete_word_message">Слово удалится с этого устройства. Карточка, уже добавленная в AnkiDroid, останется.</string>
+    <string name="lingo_delete_word_confirm">Удалить</string>
+    <string name="lingo_pref_export_pending_title">Отправить ожидающие слова в AnkiDroid</string>
+    <string name="lingo_export_result">Отправлено в AnkiDroid: %1$d</string>
+    <string name="lingo_export_nothing">Нет слов для отправки</string>
+    <string name="lingo_export_disabled">Добавление в AnkiDroid выключено</string>
+    <string name="lingo_export_failed">Ошибка AnkiDroid: %1$s</string>
+    <string name="lingo_pref_clear_cache_title">Очистить кэш переводов</string>
+    <string name="lingo_pref_clear_cache_summary">Сохранённых переводов: %1$d. Повторные слова показываются отсюда мгновенно</string>
+    <string name="lingo_clear_cache_message">Переводы будут снова загружаться из интернета. Сохранённые слова не пострадают.</string>
+    <string name="lingo_clear_cache_confirm">Очистить</string>
+    <string name="lingo_cache_cleared">Кэш переводов очищен</string>
+
+    <string name="lingo_btn_anki">AnkiDroid</string>
+    <string name="lingo_updates_disabled">Обновления в этой сборке выключены. Соберите её из исходников (см. BUILDING_LINGO.md)</string>
+</resources>

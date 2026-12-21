@@ -15,8 +15,11 @@ sealed interface ExportResult {
 
     data object NoPermission : ExportResult
 
+    /** Adding to Anki is turned off in the settings; the term stays pending. */
+    data object Disabled : ExportResult
+
     data class Failed(val reason: String) : ExportResult
 
     /** Whether retrying the next terms right away is pointless. */
-    val stopsBatch: Boolean get() = this is NotInstalled || this is NoPermission
+    val stopsBatch: Boolean get() = this is NotInstalled || this is NoPermission || this is Disabled
 }

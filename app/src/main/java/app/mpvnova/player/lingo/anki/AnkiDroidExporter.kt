@@ -3,10 +3,12 @@ package app.mpvnova.player.lingo.anki
 import android.content.ContentResolver
 import android.content.ContentValues
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.database.Cursor
 import android.net.Uri
 import androidx.core.content.ContextCompat
+import app.mpvnova.player.lingo.settings.LingoSettings
 import app.mpvnova.player.lingo.store.SavedTerm
 
 /**
@@ -16,12 +18,12 @@ import app.mpvnova.player.lingo.store.SavedTerm
  *
  * AnkiDroid syncs the new cards to AnkiWeb by itself (on open/close or when asked to).
  */
-class AnkiDroidExporter(context: Context) : CardExporter {
+class AnkiDroidExporter(context: Context, private val settings: LingoSettings) : CardExporter {
 
     private val appContext = context.applicationContext
     private val resolver: ContentResolver = appContext.contentResolver
 
-    fun isInstalled(): Boolean = appContext.packageManager.resolveContentProvider(AUTHORITY, 0) != null
+    fun isInstalled(): Boolean = isInstalled(appContext)
 
     fun hasPermission(): Boolean =
         ContextCompat.checkSelfPermission(appContext, PERMISSION) == PackageManager.PERMISSION_GRANTED
@@ -30,13 +32,15 @@ class AnkiDroidExporter(context: Context) : CardExporter {
     // RuntimeException, and it must not take the player down.
     @Suppress("TooGenericExceptionCaught")
     override fun export(term: SavedTerm): ExportResult = when {
+        !settings.ankiEnabled -> ExportResult.Disabled
         !isInstalled() -> ExportResult.NotInstalled
         !hasPermission() -> ExportResult.NoPermission
         else -> try {
-            val deck = AnkiNote.deckName(term.sourceLanguage)
+            val parent = settings.ankiDeckParent
+            val deck = AnkiNote.deckName(term.sourceLanguage, parent)
             val deckId = findDeck(deck) ?: createDeck(deck)
             val modelId = findModel() ?: createModel(deckId)
-            ExportResult.Added(addNote(modelId, deckId, term), deck)
+            ExportResult.Added(addNote(modelId, deckId, term, parent), deck)
         } catch (_: SecurityException) {
             ExportResult.NoPermission
         } catch (e: RuntimeException) {
@@ -81,11 +85,11 @@ class AnkiDroidExporter(context: Context) : CardExporter {
         return idOf(modelUri)
     }
 
-    private fun addNote(modelId: Long, deckId: Long, term: SavedTerm): Long {
+    private fun addNote(modelId: Long, deckId: Long, term: SavedTerm, parent: String): Long {
         val noteUri = resolver.insert(NOTES_URI, ContentValues().apply {
             put(NOTE_MODEL_ID, modelId)
             put(NOTE_FIELDS, AnkiNote.joinFields(AnkiNote.fields(term)))
-            put(NOTE_TAGS, AnkiNote.joinTags(AnkiNote.tags(term)))
+            put(NOTE_TAGS, AnkiNote.joinTags(AnkiNote.tags(term, parent)))
         }) ?: throw IllegalStateException("AnkiDroid refused the note")
         // New cards go to the note type's deck; move them to this language's deck.
         val cardsUri = Uri.withAppendedPath(noteUri, "cards")
@@ -108,6 +112,26 @@ class AnkiDroidExporter(context: Context) : CardExporter {
         uri.lastPathSegment?.toLongOrNull() ?: throw IllegalStateException("Unexpected AnkiDroid uri $uri")
 
     companion object {
+        /** Opens AnkiDroid; returns false if it isn't installed. */
+        fun open(context: Context): Boolean {
+            val pm = context.packageManager
+            val intent = pm.getLeanbackLaunchIntentForPackage(PACKAGE) ?: pm.getLaunchIntentForPackage(PACKAGE)
+                ?: return false
+            context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            return true
+        }
+
+        /** Asks AnkiDroid to sync with AnkiWeb; it comes to the front to do it. */
+        fun requestSync(context: Context): Boolean {
+            val intent = Intent(ACTION_SYNC).setPackage(PACKAGE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (context.packageManager.resolveActivity(intent, 0) == null) return false
+            context.startActivity(intent)
+            return true
+        }
+
+        fun isInstalled(context: Context): Boolean =
+            context.packageManager.resolveContentProvider(AUTHORITY, 0) != null
+
         const val PACKAGE = "com.ichi2.anki"
         const val PERMISSION = "com.ichi2.anki.permission.READ_WRITE_DATABASE"
 

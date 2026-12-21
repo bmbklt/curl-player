@@ -71,6 +71,10 @@ class AppUpdateManager(internal val activity: Activity) {
         respectIgnored: Boolean = false,
         showProgress: Boolean = true
     ) {
+        if (!app.mpvnova.player.BuildConfig.UPSTREAM_UPDATES) { // mpvNova Lingo: no upstream builds
+            if (showIfCurrent) showError(activity.getString(R.string.lingo_updates_disabled))
+            return
+        }
         runUpdateOperation(
             message = if (showProgress) activity.getString(R.string.update_checking) else null,
             operation = { fetchLatestRelease() }

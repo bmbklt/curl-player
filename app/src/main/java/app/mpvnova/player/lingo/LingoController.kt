@@ -8,7 +8,9 @@ import app.mpvnova.player.BuildConfig
 import app.mpvnova.player.MPVActivity
 import app.mpvnova.player.MpvEvent
 import app.mpvnova.player.MpvEventObserver
+import app.mpvnova.player.R
 import app.mpvnova.player.addMpvObserver
+import app.mpvnova.player.lingo.anki.AnkiDroidExporter
 import app.mpvnova.player.lingo.settings.LingoSettings
 import app.mpvnova.player.lingo.store.LingoDb
 import app.mpvnova.player.lingo.subtitle.SubtitleLineSource
@@ -23,7 +25,9 @@ import app.mpvnova.player.lingo.translate.LookupService
 import app.mpvnova.player.lingo.translate.providers.GoogleWebTranslator
 import app.mpvnova.player.lingo.translate.providers.MlKitTranslator
 import app.mpvnova.player.lingo.ui.WordSelection
+import app.mpvnova.player.mpvSetPropertyAsync
 import app.mpvnova.player.removeMpvObserver
+import app.mpvnova.player.showToast
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -52,7 +56,7 @@ internal class LingoController(private val activity: MPVActivity) {
     private val settings by lazy { LingoSettings(activity) }
     private val dbLazy = lazy { LingoDb(activity) }
     private val db by dbLazy
-    private val saveFlow: SaveFlow = SaveFlow(activity, dbLazy) { wordMode.showNote(it) }
+    private val saveFlow: SaveFlow = SaveFlow(activity, dbLazy, lazy { settings }) { wordMode.showNote(it) }
     private val mlKit by lazy { MlKitTranslator() }
     private val worker: ExecutorService by lazy { Executors.newFixedThreadPool(LOOKUP_THREADS) }
 
@@ -61,7 +65,7 @@ internal class LingoController(private val activity: MPVActivity) {
         val google = GoogleWebTranslator()
         LookupService(
             dictionaries = listOf(google),
-            translators = listOf(google, mlKit),
+            translators = if (settings.offlineFallback) listOf(google, mlKit) else listOf(google),
             cache = db,
             worker = worker,
             deliver = { activity.runOnUiThread(it) },
@@ -111,6 +115,7 @@ internal class LingoController(private val activity: MPVActivity) {
         initialized = false
         cancelLookup()
         worker.shutdownNow()
+        if (activity.isFinishing) saveFlow.syncIfWanted()
         saveFlow.onDestroy()
         mlKit.close()
         if (dbLazy.isInitialized()) db.close()
@@ -119,8 +124,24 @@ internal class LingoController(private val activity: MPVActivity) {
         subtitles.detach()
     }
 
-    /** Returns true if Lingo consumed the key. Must run before mpvNova's own key handling. */
-    fun handleKey(ev: KeyEvent): Boolean = initialized && wordMode.handleKey(ev)
+    /**
+     * Returns true if Lingo consumed the key. Must run before mpvNova's own key handling.
+     * With word lookup turned off nothing is consumed and OK behaves exactly as upstream.
+     */
+    fun handleKey(ev: KeyEvent): Boolean =
+        initialized && (wordMode.isActive || settings.enabled) && wordMode.handleKey(ev)
+
+    /** Whether the player bar shows the AnkiDroid button (setting on and AnkiDroid installed). */
+    fun isAnkiButtonAvailable(): Boolean = settings.ankiButton && AnkiDroidExporter.isInstalled(activity)
+
+    /** AnkiDroid button: pause, then open AnkiDroid on top of the player. */
+    fun openAnkiDroid() {
+        wordMode.cancel()
+        mpvSetPropertyAsync("pause", true)
+        if (!AnkiDroidExporter.open(activity)) {
+            activity.showToast(activity.getString(R.string.lingo_pref_anki_not_installed))
+        }
+    }
 
     private fun onWordSelected(selection: WordSelection, line: SubtitleTrackLine) {
         cancelLookup()
@@ -130,10 +151,11 @@ internal class LingoController(private val activity: MPVActivity) {
             isPhrase = selection.isPhrase,
             line = SubtitleText.sentence(line.text),
             pair = pair,
+            translateLine = settings.translateLine,
         )
         if (BuildConfig.DEBUG) Log.d(TAG, "lookup ${pair.key} \"${request.selection}\" in \"${request.line}\"")
         // Keep the offline fallback ready for this pair (no-op once downloaded).
-        worker.execute { mlKit.prefetch(pair) }
+        if (settings.offlineFallback) worker.execute { mlKit.prefetch(pair) }
         currentLookup = lookupService.lookup(request) { result ->
             if (BuildConfig.DEBUG) {
                 Log.d(TAG, "result entry=${result.entryState} ${result.entry} line=${result.lineState} " +
