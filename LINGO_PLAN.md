@@ -65,7 +65,14 @@ lingo/
                             retry of pending words whenever the player resumes
   PlayerTouch.kt            phones/tablets (upstream has no touch in the player): tap on the lower 40% (subtitles)
                             pauses and opens word mode with the line translation requested at once; other taps
-                            show/hide the controls. Listens on binding.outside, so no upstream hook
+                            show/hide the controls with a centre play/pause button; double tap left/right =
+                            previous/next subtitle line (touch/LineSkip.kt), middle = play/pause. Listens on
+                            binding.outside, so no upstream hook
+  PlaybackDebugLog.kt       debug builds: logs the launching intent and mpv's subtitle tracks (tag LingoLaunch)
+  subtitle/ExternalSubtitleLabel.kt
+                            title + language for subtitles other apps pass ("subs" / "subs.name"); hook in
+                            MPVActivityIntentHelpers.addIntentSubtitles (upstream ignored subs.name, so mpv named
+                            tracks after the URL query, e.g. "?token=…,label=English SDH")
   ui/
     WordPickerOverlay.kt    line with highlighted selection; D-pad keys, or touch: tap a word, drag for a phrase,
                             tap outside the panels to resume
@@ -96,6 +103,7 @@ Rules that keep the multi-language path open:
 | 4 | `LingoDb` v2, `LearningStore`, `AnkiNote`, `AnkiDroidExporter`, `SaveFlow` | ✅ On the box: OK on a shown lookup saves it, first save asks for AnkiDroid access, pending words go to AnkiDroid as soon as it's granted, deck "Lingo::English"; user confirmed after an AnkiWeb sync. Saved-words list moved to phase 5 | 2–4M |
 | 5 | Polish | Done on the device: settings card with every Lingo option, saved-words list (delete, send pending to AnkiDroid), translation cache clearing; AnkiDroid button in the player bar (after audio, can be hidden/reordered like upstream buttons, auto-hidden if AnkiDroid isn't installed); optional AnkiWeb sync on player exit (off by default); "Курл плеер" launcher banner; upstream updater off (`BuildConfig.UPSTREAM_UPDATES`); build + rebase guide in BUILDING_LINGO.md. Already handled: no line / picture-based subtitles (toast), two-line cues. Still open: touch support for phones/tablets | 1–2M |
 | 5b | Phones and tablets | Done (tested in the Pixel 2 emulator, Android 12): one tap on the subtitles pauses and shows the line translation, tap a word / drag over words to look up, Save button, tap the video to resume, Back closes (also via the back dispatcher for Android 16 gesture Back); taps elsewhere toggle the player controls (upstream has no touch support in the player); AnkiDroid install prompt (also on TV). A capitalised word at the start of a sentence is looked up in lowercase first (back to the capitalised form if that finds nothing, so names still work); when the dictionary's meanings miss the plain translation, it is shown above them ("are" → являются, noun ар). Known: the system nav bar can stay visible after a dialog on phones | ~2M |
+| 5c | Phone/tablet polish | Centre play/pause button, double-tap previous/next line (replay the current line when well into it, 10 s seeks without subtitles), names for subtitles from other apps, launch debug log. Tested in the emulator; subtitle names confirmed on the tablet. Some apps send no subtitles for some sources | ~2M |
 | 6 | (later) official Google / DeepL / offline Wiktionary providers, more languages, reverse direction | Configure and go | ~1M each |
 
 ## Known risks

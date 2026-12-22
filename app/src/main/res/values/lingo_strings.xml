@@ -22,4 +22,10 @@
     <string name="lingo_touch_hint" translatable="false">Tap a word\u00A0\u00A0·\u00A0\u00A0drag across words for a phrase\u00A0\u00A0·\u00A0\u00A0tap the video to continue</string>
     <string name="lingo_touch_pick_word" translatable="false">Tap a word to translate it</string>
     <string name="lingo_touch_save" translatable="false">Save</string>
+    <string name="lingo_touch_line_start" translatable="false">↺\nLine start</string>
+    <string name="lingo_touch_previous_line" translatable="false">◀◀\nPrevious line</string>
+    <string name="lingo_touch_next_line" translatable="false">▶▶\nNext line</string>
+    <string name="lingo_touch_seek_back" translatable="false">◀◀\n−10 s</string>
+    <string name="lingo_touch_seek_forward" translatable="false">▶▶\n+10 s</string>
+    <string name="lingo_touch_play_pause" translatable="false">Play or pause</string>
 </resources>

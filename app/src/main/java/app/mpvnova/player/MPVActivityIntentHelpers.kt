@@ -3,6 +3,7 @@ package app.mpvnova.player
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
+import app.mpvnova.player.lingo.subtitle.lingoSubAddCommand
 import java.io.File
 import java.util.Locale
 
@@ -45,14 +46,15 @@ internal fun MPVActivity.addIntentSubtitles(launchExtras: Bundle) {
         return
     val subList = getParcelableArray<Uri>(launchExtras, "subs")
     val subsToEnable = getParcelableArray<Uri>(launchExtras, "subs.enable").toHashSet()
-    for (suburi in subList) {
+    val subNames = launchExtras.getStringArray("subs.name") // Lingo: name tracks from the launcher
+    for ((index, suburi) in subList.withIndex()) {
         val subfile = resolveUri(suburi) ?: continue
         val flag = intentSubtitleAddFlag(
             isRequestedSelected = suburi in subsToEnable,
             preferExternalForwardedSubtitles = playbackSession.preferExternalForwardedSubtitles,
         )
         Log.v(MPV_ACTIVITY_TAG, "Adding subtitles from intent extras: $subfile")
-        playbackSession.onloadCommands.add(arrayOf("sub-add", subfile, flag))
+        playbackSession.onloadCommands.add(lingoSubAddCommand(subfile, flag, subNames?.getOrNull(index)))
     }
 }
 

@@ -82,6 +82,7 @@ internal class LingoController(private val activity: MPVActivity) {
         activity,
         lookupEnabled = { settings.enabled },
         openWordMode = { wordMode.enterByTouch() },
+        currentLine = { subtitles.snapshot.primary },
     )
 
     private val playerEvents = object : MpvEventObserver {
@@ -95,6 +96,10 @@ internal class LingoController(private val activity: MPVActivity) {
         override fun event(eventId: Int) {
             // A new file replaces the line being picked from.
             if (eventId == MpvEvent.MPV_EVENT_START_FILE) activity.runOnUiThread { wordMode.cancel() }
+            if (eventId == MpvEvent.MPV_EVENT_FILE_LOADED && BuildConfig.DEBUG) {
+                PlaybackDebugLog.launch(activity.intent)
+                PlaybackDebugLog.tracks()
+            }
         }
     }
 
