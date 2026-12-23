@@ -1,0 +1,5 @@
+/* Open fonts with Cyrillic, served from here. The browser downloads only the alphabets a page uses. */
+@import "@fontsource-variable/montserrat/wght.css";
+@import "@fontsource-variable/onest/wght.css";
+@import "@fontsource-variable/sofia-sans/wght.css";
+@import "@fontsource-variable/golos-text/wght.css";

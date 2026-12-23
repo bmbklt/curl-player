@@ -13,7 +13,8 @@ const ru = {
   noDevices: "Нет подключённых плееров.",
   devices: "Подключённые плееры. Нажмите, чтобы отключить:",
   removed: "Отключено",
-  stats: (cards: number) => `Слов сохранено: <b>${cards}</b>`,
+  stats: (cards: number, today: number) => `Слов сохранено: <b>${cards}</b>\nНа сегодня: <b>${today}</b>`,
+  open: "Открыть карточки",
   commands: { devices: "Подключённые плееры", stats: "Сколько слов сохранено" },
 };
 
@@ -31,7 +32,8 @@ const en: typeof ru = {
   noDevices: "No players connected.",
   devices: "Connected players. Tap one to disconnect it:",
   removed: "Disconnected",
-  stats: (cards) => `Words saved: <b>${cards}</b>`,
+  stats: (cards, today) => `Words saved: <b>${cards}</b>\nFor today: <b>${today}</b>`,
+  open: "Open cards",
   commands: { devices: "Connected players", stats: "How many words are saved" },
 };
 

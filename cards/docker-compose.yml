@@ -37,7 +37,9 @@ services:
       - "traefik.http.routers.curl-cards.tls.certresolver=letsEncrypt"
       - "traefik.http.services.curl-cards.loadbalancer.server.port=8080"
       # No extra login page here: the app checks device tokens and Telegram's signature itself.
-      - "traefik.http.routers.curl-cards.middlewares=curl-cards-limit"
+      - "traefik.http.routers.curl-cards.middlewares=curl-cards-limit,curl-cards-busy"
+      # Under a flood this app turns requests away; the server's other services keep their share.
+      - "traefik.http.middlewares.curl-cards-busy.inflightreq.amount=40"
       - "traefik.http.middlewares.curl-cards-limit.ratelimit.average=300"
       - "traefik.http.middlewares.curl-cards-limit.ratelimit.period=1m"
       - "traefik.http.middlewares.curl-cards-limit.ratelimit.burst=60"

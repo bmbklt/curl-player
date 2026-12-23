@@ -1,13 +1,17 @@
 import { Bot, type Context, GrammyError, InlineKeyboard } from "grammy";
 import type { Cards } from "./cards.ts";
 import type { Devices, Pairings } from "./devices.ts";
+import type { Reviews } from "./reviews.ts";
 import { escapeHtml, texts } from "./texts.ts";
 
 export interface BotDeps {
   devices: Devices;
   pairings: Pairings;
   cards: Cards;
+  reviews: Reviews;
   allowedUserIds: Set<number>;
+  /** The Mini App's address; null when the server has no public one. */
+  appUrl: string | null;
 }
 
 /** Link tapped in the player: t.me/<bot>?start=link_123456 */
@@ -33,13 +37,21 @@ export function createBot(token: string, deps: BotDeps): Bot {
     await ctx.reply(device ? t.linked(escapeHtml(device)) : t.badCode, html);
   };
 
+  const openButton = (label: string) =>
+    deps.appUrl ? { reply_markup: new InlineKeyboard().webApp(label, deps.appUrl) } : {};
+
   bot.command("start", async (ctx) => {
     const code = START_LINK.exec(ctx.match)?.[1];
     if (code) return link(ctx, code);
-    await ctx.reply(texts(ctx.from?.language_code).welcome(deps.devices.list(ctx.from!.id).length), html);
+    const t = texts(ctx.from?.language_code);
+    await ctx.reply(t.welcome(deps.devices.list(ctx.from!.id).length), { ...html, ...openButton(t.open) });
   });
 
-  bot.command("stats", (ctx) => ctx.reply(texts(ctx.from?.language_code).stats(deps.cards.count(ctx.from!.id)), html));
+  bot.command("stats", (ctx) => {
+    const t = texts(ctx.from?.language_code);
+    const { total, due, fresh } = deps.reviews.home(ctx.from!.id);
+    return ctx.reply(t.stats(total, due + fresh), { ...html, ...openButton(t.open) });
+  });
 
   const deviceKeyboard = (userId: number): InlineKeyboard => {
     const keyboard = new InlineKeyboard();
@@ -80,7 +92,7 @@ export const describe = (error: unknown): string =>
       : "unknown error";
 
 /** Keeps the bot connected; network trouble is retried, a refused token isn't. */
-export async function runBot(bot: Bot): Promise<void> {
+export async function runBot(bot: Bot, { appUrl, allowedUserIds }: Pick<BotDeps, "appUrl" | "allowedUserIds">): Promise<void> {
   for (let delay = 5_000; ; delay = Math.min(delay * 2, 300_000)) {
     try {
       await bot.init();
@@ -90,6 +102,12 @@ export async function runBot(bot: Bot): Promise<void> {
           Object.entries(commands).map(([command, description]) => ({ command, description })),
           language ? { language_code: language } : {},
         );
+      }
+      // Only for allowed users: strangers don't get a button that wouldn't work.
+      for (const id of appUrl ? allowedUserIds : []) {
+        await bot.api
+          .setChatMenuButton({ chat_id: id, menu_button: { type: "web_app", text: "Curl Cards", web_app: { url: appUrl! } } })
+          .catch((e: unknown) => console.warn("menu button not set:", describe(e)));
       }
       await bot.start({
         allowed_updates: ["message", "callback_query"],

@@ -123,7 +123,7 @@ Rules that keep the multi-language path open:
 | 5c | Phone/tablet polish | Centre play/pause button, double-tap previous/next line (replay the current line when well into it, 10 s seeks without subtitles), names for subtitles from other apps, launch debug log. Tested in the emulator; subtitle names confirmed on the tablet. Series from other apps: subtitles arrive per episode in its playlist, now picked up. Pronunciation button (touch) | ~3M |
 | 5d | Pronunciation and richer cards | Speaker button in the translation panel (touch); series from other apps get their per-episode subtitles; Russian-letter transcription; cards with WooordHunt US + UK audio (Google voice fallback) and a Transcription field; deck «Колодочка»; show and episode tags; app renamed "Curl Player" with a "Курл плеер" icon. All confirmed on the tablet | ~3M |
 | 6 | (later) official Google / DeepL / offline Wiktionary providers, more languages, reverse direction | Configure and go | ~1M each |
-| 7 | Curl Cards: private Telegram Mini App + bot on a private server for reviewing saved words; AnkiDroid stays as the local copy | Phase 1 built (server, bot, second destination in the player), see cards/PLAN.md | ~10–13M |
+| 7 | Curl Cards: private Telegram Mini App + bot on a private server for reviewing saved words; AnkiDroid stays as the local copy | Phase 1 built (server, bot, second destination in the player); phase 2 done, confirmed in Telegram (Mini App: review with FSRS, three styles, Wooordhunt view), see cards/PLAN.md | ~10–13M |
 
 ## Known risks
 

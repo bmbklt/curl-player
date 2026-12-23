@@ -9,6 +9,9 @@ import { readConfig } from "../src/config.ts";
 import { openDatabase } from "../src/db.ts";
 import { Devices, Pairings } from "../src/devices.ts";
 import { createHttp } from "../src/http.ts";
+import { Reviews } from "../src/reviews.ts";
+import { UserSettings } from "../src/settings.ts";
+import { Wooordhunt } from "../src/wooordhunt.ts";
 
 const OWNER = 111;
 const STRANGER = 999;
@@ -25,6 +28,7 @@ let db: ReturnType<typeof openDatabase>;
 let devices: Devices;
 let pairings: Pairings;
 let cards: Cards;
+let reviews: Reviews;
 let allowed: Set<number>;
 let app: ReturnType<typeof createHttp>;
 
@@ -34,9 +38,12 @@ beforeEach(() => {
   devices = new Devices(db);
   pairings = new Pairings(devices);
   cards = new Cards(db, join(dir, "media"));
+  const settings = new UserSettings(db);
+  reviews = new Reviews(db, settings);
   allowed = new Set([OWNER]);
   app = createHttp({
-    devices, pairings, cards, allowedUserIds: allowed,
+    devices, pairings, cards, reviews, settings, wooordhunt: new Wooordhunt(db), allowedUserIds: allowed,
+    botToken: null, appDir: dir,
     botName: () => "curl_test_bot",
   });
 });
@@ -153,7 +160,7 @@ test("settings tolerate quotes and spaces, and refuse a malformed ID", () => {
 });
 
 test("the bot links for allowed users and only gives strangers their ID", async () => {
-  const bot = createBot("1:test", { devices, pairings, cards, allowedUserIds: allowed });
+  const bot = createBot("1:test", { devices, pairings, cards, reviews, allowedUserIds: allowed, appUrl: null });
   bot.botInfo = { id: 1, is_bot: true, first_name: "b", username: "curl_test_bot" } as typeof bot.botInfo;
   const sent: string[] = [];
   bot.api.config.use((async (_prev: unknown, _method: string, payload: { text?: string }) => {

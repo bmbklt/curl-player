@@ -7,6 +7,9 @@ import { readConfig } from "./config.ts";
 import { openDatabase } from "./db.ts";
 import { Devices, Pairings } from "./devices.ts";
 import { createHttp } from "./http.ts";
+import { Reviews } from "./reviews.ts";
+import { UserSettings } from "./settings.ts";
+import { Wooordhunt } from "./wooordhunt.ts";
 
 const config = readConfig(process.env);
 mkdirSync(config.dataDir, { recursive: true });
@@ -14,9 +17,11 @@ const db = openDatabase(join(config.dataDir, "cards.db"));
 const devices = new Devices(db);
 const pairings = new Pairings(devices);
 const cards = new Cards(db, join(config.dataDir, "media"));
-const { allowedUserIds } = config;
+const settings = new UserSettings(db);
+const reviews = new Reviews(db, settings);
+const { allowedUserIds, appUrl, botToken } = config;
 
-const bot = config.botToken ? createBot(config.botToken, { devices, pairings, cards, allowedUserIds }) : null;
+const bot = botToken ? createBot(botToken, { devices, pairings, cards, reviews, allowedUserIds, appUrl }) : null;
 if (!bot) console.warn("BOT_TOKEN is empty: running without the bot");
 if (allowedUserIds.size === 0) console.warn("ALLOWED_USER_IDS is empty: nobody can use the bot");
 
@@ -24,12 +29,17 @@ const http = createHttp({
   devices,
   pairings,
   cards,
+  reviews,
+  settings,
+  wooordhunt: new Wooordhunt(db),
+  botToken,
   allowedUserIds,
+  appDir: config.appDir,
   botName: () => (bot?.isInited() ? (bot.botInfo.username ?? null) : null),
 });
 
 const server = serve({ fetch: http.fetch, port: config.port }, ({ port }) => console.log(`listening on :${port}`));
-if (bot) void runBot(bot);
+if (bot) void runBot(bot, { appUrl, allowedUserIds });
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.once(signal, () => {

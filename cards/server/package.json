@@ -4,13 +4,16 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "dev": "node --disable-warning=ExperimentalWarning test/dev.ts",
     "test": "node --test --disable-warning=ExperimentalWarning 'test/*.test.ts'",
     "build": "esbuild src/main.ts --bundle --platform=node --target=node24 --format=esm --alias:grammy=grammy/web --outfile=dist/server.mjs --banner:js=\"import{createRequire}from'node:module';const require=createRequire(import.meta.url);\""
   },
   "dependencies": {
     "@hono/node-server": "^1.19.20",
     "grammy": "^1.48.0",
-    "hono": "^4.13.28"
+    "hono": "^4.13.28",
+    "node-html-parser": "^9.0.22",
+    "ts-fsrs": "^5.2.3"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",

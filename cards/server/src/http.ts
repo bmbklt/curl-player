@@ -1,13 +1,15 @@
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
-import { Cards, InvalidCard, isMp3, type NewAudio, parseCard } from "./cards.ts";
+import { type AppDeps, createAppApi } from "./app-http.ts";
+import { InvalidCard, isMp3, type NewAudio, parseCard } from "./cards.ts";
 import { type Device, type Devices, Pairings } from "./devices.ts";
+import { serveApp } from "./static.ts";
 
-export interface HttpDeps {
+export interface HttpDeps extends AppDeps {
   devices: Devices;
   pairings: Pairings;
-  cards: Cards;
-  allowedUserIds: Set<number>;
+  /** The built Mini App. */
+  appDir: string;
   /** The bot's @name once it is connected, null before. */
   botName: () => string | null;
 }
@@ -78,7 +80,8 @@ export function createHttp(deps: HttpDeps): Hono<Env> {
     }
   });
 
-  app.get("/", (c) => c.text("Curl Cards"));
+  app.route("/api/app", createAppApi(deps));
+  app.route("/", serveApp(deps.appDir));
   app.notFound((c) => c.json({ error: "not_found" }, 404));
   app.onError((e, c) => {
     if ("getResponse" in e) return e.getResponse();

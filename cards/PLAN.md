@@ -29,6 +29,7 @@ Server: one container "curl-cards"
                  grammY bot          long polling (no inbound webhook), reminders, pairing, /devices
                  node:sqlite         /data/cards.db (built into Node 24, no native modules)
                  ts-fsrs             scheduling (FSRS, same family as Anki's newer scheduler)
+                 wooordhunt          a word's entry from wooordhunt.ru, fetched when asked for and kept
                  media               /data/media/<sha256>.mp3
                  jobs                reminder check every minute, nightly DB backup (keep 7)
 ```
@@ -47,10 +48,13 @@ cards/
     src/db.ts            SQLite, migrations (append only)
     src/devices.ts       device tokens (stored hashed), pairing codes (in memory)
     src/cards.ts         card validation and storage, audio files
-    src/http.ts          player API (phase 2 adds the app API)
+    src/http.ts          player API; app-http.ts: Mini App API; static.ts: the Mini App's files; api.ts: types both use
+    src/telegram.ts      checks Telegram's signature on the Mini App's launch data
+    src/reviews.ts       what to review and when (FSRS), grading, undo; settings.ts: per-user settings
+    src/wooordhunt.ts    reads a Wooordhunt page into plain text; kept 90 days, "no such word" 7 days
     src/bot.ts, texts.ts bot commands; Russian and English texts
-    test/                node:test against the real HTTP app and SQLite
-  app/                   Mini App: Preact + Vite + TypeScript, Telegram WebApp SDK, Telegram theme colours
+    test/                node:test against the real HTTP app and SQLite; `npm run dev`: sample cards + a link for a browser
+  app/                   Mini App: Preact + TypeScript, esbuild, Telegram's script; themes.css has the three styles
   Dockerfile             node:24-alpine + one bundled server.mjs; nothing to install or compile on the server
   docker-compose.yml     joins the existing external network "webproxy"; Traefik labels; mem_limit
   .env.example           for ~/curl-cards/.env on the server
@@ -89,14 +93,21 @@ stacks on the server are not edited. The Mini App router has no extra login page
 
 ## Mini App
 
-- **Home:** due today, new today, streak, big "Review" button, filter by show or episode (from the tags).
+- **Home:** due today, new today, answers today, big "Review" button. Phase 3: streak, filter by show or episode.
 - **Review:** word large; US/UK chips (first plays automatically); transcription in Russian letters and the original;
   tap to reveal forms, meanings by part of speech, the sentence with the word highlighted, the translated line, show,
-  episode and time. Answer Again / Hard / Good / Easy with the next interval shown; swipe left = Again, right = Good;
-  haptic feedback.
-- **Words:** search, delete, suspend, edit the translation.
-- **Settings:** reminder time, new cards per day, time zone (taken from the device).
-- Follows Telegram's theme colours (light/dark). Russian or English UI from the Telegram language.
+  episode and time. Two answers with the next interval shown: red «Снова» (Again) and green «Помню» (Good); swipe left / right does the same;
+  haptic feedback; undo for the last answers.
+- **Correcting a card:** the pencil next to it edits the translation, meanings, translation of the line and transcription.
+  AnkiDroid's copy doesn't change, and saving the word again in the player doesn't undo a correction.
+- **Wooordhunt:** a button in the card's corner (after the answer is shown, English → Russian cards) switches between the
+  saved card and the word's entry on wooordhunt.ru, in the app's own look, with a link to the page.
+- **Words** (phase 3): search, delete, suspend, edit the translation.
+- **Settings:** style, light/dark, new cards per day, autoplay; reminder time in phase 3. Time zone comes from the device;
+  a day starts at 4:00.
+- **Styles**, switched in the app and kept on the server: «Небо» (after Aviasales), «Урок» (after Skyeng), «Город» (after
+  Yandex Go), each light and dark. Colours and shapes only: open fonts, no logos. Light/dark follows Telegram unless
+  set. Russian or English UI from the Telegram language.
 
 ## Bot
 
@@ -110,7 +121,7 @@ stacks on the server are not edited. The Mini App router has no extra login page
 | # | Scope | Done when | Est. |
 |---|---|---|---|
 | 1 | Server skeleton, compose on the server, bot with allowlist, pairing, `POST /api/player/cards`; player: LingoDb v3, two destinations, `CurlCardsExporter`, settings | A word saved on the tablet is in AnkiDroid **and** on the server (no bot message per word: the user doesn't want them), and a word saved while the server is stopped goes up after it's back. **Built:** server and bot run on the server; saving, offline queue and pairing checked in the emulator against a local server. Public HTTPS address works. Confirmed by the user on a real device | ~3–4M |
-| 2 | Mini App review: FSRS, audio, design, home screen | Daily review works in Telegram on the phone, looks good in light and dark | ~4–6M |
+| 2 | Mini App review: FSRS, audio, design, home screen, Wooordhunt view | Daily review works in Telegram on the phone, looks good in light and dark. **Built:** checked in a phone-sized browser against a local server; runs on the server. Confirmed by the user in Telegram | ~4–6M |
 | 3 | Reminders, stats and streak, words list, show filters, nightly backups | Reminder arrives at the set time; backups rotate | ~2–3M |
 
 ## Operations

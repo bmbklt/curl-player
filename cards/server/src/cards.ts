@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
+import type { CardEdit } from "./api.ts";
 import { transaction } from "./db.ts";
 
 export interface Sense {
@@ -41,8 +42,8 @@ export class InvalidCard extends Error {}
 const MAX_TEXT = 2_000;
 const MAX_LIST = 40;
 
-/** Checks the player's JSON and keeps only known fields. */
-export function parseCard(input: unknown): NewCard {
+/** Reads checked values out of JSON from outside. */
+function reader(input: unknown) {
   if (typeof input !== "object" || input === null || Array.isArray(input)) throw new InvalidCard("card must be an object");
   const o = input as Record<string, unknown>;
   const optional = (key: string): string | null => {
@@ -76,20 +77,29 @@ export function parseCard(input: unknown): NewCard {
     if (!valid) throw new InvalidCard(`${key} must be a list of texts`);
     return value;
   };
-  const senses = o.senses ?? [];
-  if (!Array.isArray(senses) || senses.length > MAX_LIST) throw new InvalidCard("senses must be a list");
+  const senses = (): Sense[] => {
+    const value = o.senses ?? [];
+    if (!Array.isArray(value) || value.length > MAX_LIST) throw new InvalidCard("senses must be a list");
+    return value.map((sense: Record<string, unknown> | null) => {
+      const partOfSpeech = sense?.partOfSpeech;
+      if (typeof partOfSpeech !== "string" || partOfSpeech.length > MAX_TEXT) throw new InvalidCard("senses are malformed");
+      return { partOfSpeech, terms: texts(sense?.terms, "senses.terms") };
+    });
+  };
+  return { optional, required, language, time, list: (key: string) => texts(o[key], key), senses };
+}
+
+/** Checks the player's JSON and keeps only known fields. */
+export function parseCard(input: unknown): NewCard {
+  const { optional, required, language, time, list, senses } = reader(input);
   return {
     sourceLanguage: language("sourceLanguage"),
     targetLanguage: language("targetLanguage"),
     term: required("term"),
     selection: required("selection"),
     translation: required("translation"),
-    senses: senses.map((sense: Record<string, unknown> | null) => {
-      const partOfSpeech = sense?.partOfSpeech;
-      if (typeof partOfSpeech !== "string" || partOfSpeech.length > MAX_TEXT) throw new InvalidCard("senses are malformed");
-      return { partOfSpeech, terms: texts(sense?.terms, "senses.terms") };
-    }),
-    forms: texts(o.forms, "forms"),
+    senses: senses(),
+    forms: list("forms"),
     pronunciation: optional("pronunciation"),
     transcription: optional("transcription"),
     sentence: required("sentence"),
@@ -99,6 +109,17 @@ export function parseCard(input: unknown): NewCard {
     mediaEpisode: optional("mediaEpisode"),
     mediaPositionMs: time("mediaPositionMs"),
     savedAt: time("savedAt") ?? Date.now(),
+  };
+}
+
+/** Checks a correction made in the Mini App. */
+export function parseEdit(input: unknown): CardEdit {
+  const { optional, required, senses } = reader(input);
+  return {
+    translation: required("translation"),
+    senses: senses(),
+    sentenceTranslation: optional("sentenceTranslation"),
+    transcription: optional("transcription"),
   };
 }
 
@@ -158,6 +179,32 @@ export class Cards {
 
   count(userId: number): number {
     return this.db.prepare("SELECT count(*) AS n FROM card WHERE user_id = ?").get(userId)!.n as number;
+  }
+
+  word(userId: number, id: number): Pick<NewCard, "term" | "sourceLanguage" | "targetLanguage"> | null {
+    const row = this.db.prepare("SELECT term, source_lang, target_lang FROM card WHERE id = ? AND user_id = ?").get(id, userId);
+    return row
+      ? { term: row.term as string, sourceLanguage: row.source_lang as string, targetLanguage: row.target_lang as string }
+      : null;
+  }
+
+  /** Corrects the user's own card; its review schedule stays. False when there is no such card. */
+  edit(userId: number, id: number, { translation, senses, sentenceTranslation, transcription }: CardEdit): boolean {
+    return this.db
+      .prepare(
+        `UPDATE card SET translation = ?, senses = ?, sentence_translation = ?, transcription = ?
+         WHERE id = ? AND user_id = ?`,
+      )
+      .run(translation, JSON.stringify(senses), sentenceTranslation, transcription, id, userId).changes > 0;
+  }
+
+  /** A recording that belongs to one of the user's cards. */
+  audio(userId: number, sha256: string): Uint8Array<ArrayBuffer> | null {
+    const own = this.db
+      .prepare("SELECT 1 FROM card_audio JOIN card ON card.id = card_id WHERE sha256 = ? AND user_id = ?")
+      .get(sha256, userId);
+    const path = join(this.mediaDir, `${sha256}.mp3`);
+    return own && existsSync(path) ? new Uint8Array(readFileSync(path)) : null;
   }
 
   /** Files are named by content, so the same recording is kept once. */

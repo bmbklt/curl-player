@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 
 /** One entry per schema version, applied in order. Never edit a released entry: add the next one. */
@@ -44,6 +45,43 @@ const MIGRATIONS = [
     PRIMARY KEY (card_id, position)
   ) STRICT;
   `,
+  // Reviews. The card's schedule is ts-fsrs's Card; state 0 is a card never reviewed.
+  `
+  ALTER TABLE card ADD COLUMN state INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE card ADD COLUMN due_at INTEGER;
+  ALTER TABLE card ADD COLUMN stability REAL NOT NULL DEFAULT 0;
+  ALTER TABLE card ADD COLUMN difficulty REAL NOT NULL DEFAULT 0;
+  ALTER TABLE card ADD COLUMN scheduled_days INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE card ADD COLUMN learning_step INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE card ADD COLUMN reps INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE card ADD COLUMN lapses INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE card ADD COLUMN reviewed_at INTEGER;
+  CREATE INDEX card_due ON card (user_id, state, due_at);
+
+  CREATE TABLE review (
+    id INTEGER PRIMARY KEY,
+    card_id INTEGER NOT NULL REFERENCES card(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL,
+    grade INTEGER NOT NULL,
+    reviewed_at INTEGER NOT NULL,
+    was_new INTEGER NOT NULL,
+    before TEXT NOT NULL
+  ) STRICT;
+  CREATE INDEX review_time ON review (user_id, reviewed_at);
+  CREATE INDEX review_card ON review (card_id);
+
+  CREATE TABLE user_settings (
+    user_id INTEGER PRIMARY KEY,
+    settings TEXT NOT NULL,
+    time_zone TEXT NOT NULL DEFAULT 'UTC'
+  ) STRICT;
+
+  CREATE TABLE wooordhunt (
+    term_key TEXT PRIMARY KEY,
+    entry TEXT,
+    fetched_at INTEGER NOT NULL
+  ) STRICT;
+  `,
 ];
 
 export function openDatabase(path: string): DatabaseSync {
@@ -51,6 +89,9 @@ export function openDatabase(path: string): DatabaseSync {
   db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
   const { user_version: version } = db.prepare("PRAGMA user_version").get() as { user_version: number };
   if (version > MIGRATIONS.length) throw new Error(`database is newer (v${version}) than this server`);
+  // A copy of the data as it was, in case an upgrade has to be taken back.
+  const copy = `${path}.v${version}`;
+  if (version > 0 && version < MIGRATIONS.length && !existsSync(copy)) db.prepare("VACUUM INTO ?").run(copy);
   for (let v = version; v < MIGRATIONS.length; v++) {
     transaction(db, () => db.exec(`${MIGRATIONS[v]}; PRAGMA user_version = ${v + 1};`));
   }
