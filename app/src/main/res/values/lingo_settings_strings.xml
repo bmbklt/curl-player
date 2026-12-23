@@ -19,7 +19,7 @@
     <string name="lingo_pref_anki_enabled_title">Add saved words to AnkiDroid</string>
     <string name="lingo_pref_anki_enabled_summary">Off: words are kept on this device and sent when you turn it back on</string>
     <string name="lingo_pref_anki_deck_title">Deck</string>
-    <string name="lingo_pref_anki_deck_summary">%1$s (words from English go to %1$s::English)</string>
+    <string name="lingo_pref_anki_deck_summary">New cards go to %1$s</string>
     <string name="lingo_pref_anki_sync_title">Sync with AnkiWeb after watching</string>
     <string name="lingo_pref_anki_sync_summary">When you leave the player after adding words, AnkiDroid opens and syncs</string>
     <string name="lingo_pref_anki_button_title">AnkiDroid button in the player</string>
@@ -56,4 +56,8 @@
     <string name="lingo_anki_install_store_detail">AnkiDroid Flashcards, free</string>
     <string name="lingo_anki_install_turn_off">Don\'t add words to Anki</string>
     <string name="lingo_anki_install_turn_off_detail">Words are only saved in this app. Turn it back on in Settings → Language learning</string>
+    <string name="lingo_pref_native_transcription_title">Transcription in your alphabet</string>
+    <string name="lingo_pref_native_transcription_summary">Write the pronunciation in the letters of your language when possible, e.g. hello [хэло́у]</string>
+    <string name="lingo_pref_anki_audio_title">Pronunciation audio on cards</string>
+    <string name="lingo_pref_anki_audio_summary">When saving, attach recordings of the word (WooordHunt\'s US and UK ones for English words, otherwise Google\'s voice)</string>
 </resources>

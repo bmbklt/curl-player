@@ -43,6 +43,14 @@
             android:defaultValue="true"
             app:iconSpaceReserved="false"
             android:dependency="lingo_enabled"
+            android:key="native_transcription"
+            android:title="@string/lingo_pref_native_transcription_title"
+            android:summary="@string/lingo_pref_native_transcription_summary" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            app:iconSpaceReserved="false"
+            android:dependency="lingo_enabled"
             android:key="offline_fallback"
             android:title="@string/lingo_pref_offline_title"
             android:summary="@string/lingo_pref_offline_summary" />
@@ -60,11 +68,19 @@
             android:title="@string/lingo_pref_anki_enabled_title"
             android:summary="@string/lingo_pref_anki_enabled_summary" />
 
-        <EditTextPreference
-            android:defaultValue="Lingo"
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
             app:iconSpaceReserved="false"
             android:dependency="anki_enabled"
-            android:key="anki_deck_parent"
+            android:key="anki_audio"
+            android:title="@string/lingo_pref_anki_audio_title"
+            android:summary="@string/lingo_pref_anki_audio_summary" />
+
+        <EditTextPreference
+            android:defaultValue="Колодочка"
+            app:iconSpaceReserved="false"
+            android:dependency="anki_enabled"
+            android:key="anki_deck"
             android:title="@string/lingo_pref_anki_deck_title" />
 
         <SwitchPreferenceCompat

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Curl Player icon background, same as the TV banner -->
+    <color name="lingo_icon_background">#0D1520</color>
+</resources>

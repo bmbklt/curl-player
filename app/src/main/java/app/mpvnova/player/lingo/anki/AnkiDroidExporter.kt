@@ -7,9 +7,12 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.database.Cursor
 import android.net.Uri
+import android.util.Log
+import androidx.core.content.FileProvider
 import androidx.core.content.ContextCompat
 import app.mpvnova.player.lingo.settings.LingoSettings
 import app.mpvnova.player.lingo.store.SavedTerm
+import java.io.File
 
 /**
  * Adds notes to AnkiDroid through its content provider ("FlashCardsContract"). The calls
@@ -22,6 +25,7 @@ class AnkiDroidExporter(context: Context, private val settings: LingoSettings) :
 
     private val appContext = context.applicationContext
     private val resolver: ContentResolver = appContext.contentResolver
+    private val audio = PronunciationAudio(File(appContext.cacheDir, "lingo_audio"))
 
     fun isInstalled(): Boolean = isInstalled(appContext)
 
@@ -36,11 +40,10 @@ class AnkiDroidExporter(context: Context, private val settings: LingoSettings) :
         !isInstalled() -> ExportResult.NotInstalled
         !hasPermission() -> ExportResult.NoPermission
         else -> try {
-            val parent = settings.ankiDeckParent
-            val deck = AnkiNote.deckName(term.sourceLanguage, parent)
+            val deck = settings.ankiDeck
             val deckId = findDeck(deck) ?: createDeck(deck)
             val modelId = findModel() ?: createModel(deckId)
-            ExportResult.Added(addNote(modelId, deckId, term, parent), deck)
+            ExportResult.Added(addNote(modelId, deckId, term, audioTags(term)), deck)
         } catch (_: SecurityException) {
             ExportResult.NoPermission
         } catch (e: RuntimeException) {
@@ -85,11 +88,11 @@ class AnkiDroidExporter(context: Context, private val settings: LingoSettings) :
         return idOf(modelUri)
     }
 
-    private fun addNote(modelId: Long, deckId: Long, term: SavedTerm, parent: String): Long {
+    private fun addNote(modelId: Long, deckId: Long, term: SavedTerm, audio: String): Long {
         val noteUri = resolver.insert(NOTES_URI, ContentValues().apply {
             put(NOTE_MODEL_ID, modelId)
-            put(NOTE_FIELDS, AnkiNote.joinFields(AnkiNote.fields(term)))
-            put(NOTE_TAGS, AnkiNote.joinTags(AnkiNote.tags(term, parent)))
+            put(NOTE_FIELDS, AnkiNote.joinFields(AnkiNote.fields(term, audio)))
+            put(NOTE_TAGS, AnkiNote.joinTags(AnkiNote.tags(term)))
         }) ?: throw IllegalStateException("AnkiDroid refused the note")
         // New cards go to the note type's deck; move them to this language's deck.
         val cardsUri = Uri.withAppendedPath(noteUri, "cards")
@@ -100,6 +103,35 @@ class AnkiDroidExporter(context: Context, private val settings: LingoSettings) :
         val moveToDeck = ContentValues().apply { put(DECK_ID, deckId) }
         ords.forEach { ord -> resolver.update(Uri.withAppendedPath(cardsUri, ord), moveToDeck, null, null) }
         return idOf(noteUri)
+    }
+
+    /**
+     * "US [sound:...] UK [sound:...]" (or a single "[sound:...]") for the term, added to
+     * AnkiDroid's media; empty when audio is off or nothing could be had. Never stops the card.
+     */
+    private fun audioTags(term: SavedTerm): String {
+        if (!settings.ankiAudio) return ""
+        return audio.fetch(term.term, term.sourceLanguage).mapNotNull { recording ->
+            addMedia(recording.file)?.let { tag -> listOfNotNull(recording.label, tag).joinToString(" ") }
+        }.joinToString(" ")
+    }
+
+    @Suppress("TooGenericExceptionCaught") // provider failures arrive as any RuntimeException
+    private fun addMedia(file: File): String? {
+        val uri = FileProvider.getUriForFile(appContext, "${appContext.packageName}.fileprovider", file)
+        appContext.grantUriPermission(PACKAGE, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        return try {
+            val added = resolver.insert(MEDIA_URI, ContentValues().apply {
+                put(MEDIA_FILE_URI, uri.toString())
+                put(MEDIA_PREFERRED_NAME, file.nameWithoutExtension)
+            })
+            added?.path?.substringAfterLast('/')?.takeIf { it.isNotEmpty() }?.let { "[sound:$it]" }
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "AnkiDroid refused the audio: ${e.message}")
+            null
+        } finally {
+            appContext.revokeUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
     }
 
     private fun <T> Cursor.rows(read: () -> T): Sequence<T> =
@@ -143,6 +175,10 @@ class AnkiDroidExporter(context: Context, private val settings: LingoSettings) :
         private val DECKS_URI: Uri = Uri.withAppendedPath(BASE_URI, "decks")
         private val MODELS_URI: Uri = Uri.withAppendedPath(BASE_URI, "models")
         private val NOTES_URI: Uri = Uri.withAppendedPath(BASE_URI, "notes")
+        private val MEDIA_URI: Uri = Uri.withAppendedPath(BASE_URI, "media")
+        private const val MEDIA_FILE_URI = "file_uri"
+        private const val MEDIA_PREFERRED_NAME = "preferred_name"
+        private const val TAG = "Lingo"
 
         // Column names of AnkiDroid's FlashCardsContract.
         private const val ID = "_id"

@@ -24,6 +24,9 @@ class LingoSettings(context: Context) {
     /** Translate the whole subtitle line together with the word. */
     val translateLine: Boolean get() = prefs.getBoolean(KEY_TRANSLATE_LINE, true)
 
+    /** Pronunciation in the learner's alphabet where a transcriber exists ("hello" [хэло́у]). */
+    val nativeTranscription: Boolean get() = prefs.getBoolean(KEY_NATIVE_TRANSCRIPTION, true)
+
     /** Use ML Kit (models downloaded per language) when online translation fails. */
     val offlineFallback: Boolean get() = prefs.getBoolean(KEY_OFFLINE_FALLBACK, true)
 
@@ -33,9 +36,13 @@ class LingoSettings(context: Context) {
     /** Show the "open AnkiDroid" button in the player bar (only if AnkiDroid is installed). */
     val ankiButton: Boolean get() = prefs.getBoolean(KEY_ANKI_BUTTON, true)
 
+    /** Attach a pronunciation recording to new cards. */
+    val ankiAudio: Boolean get() = prefs.getBoolean(KEY_ANKI_AUDIO, true)
+
     /** Parent deck; words go to "<parent>::<language>", e.g. "Lingo::English". */
-    val ankiDeckParent: String
-        get() = string(KEY_ANKI_DECK)?.trim()?.trim(':')?.takeIf { it.isNotBlank() } ?: DEFAULT_DECK_PARENT
+    /** Deck for new cards (Anki sub-decks with "::" work too). */
+    val ankiDeck: String
+        get() = string(KEY_ANKI_DECK)?.trim()?.trim(':')?.takeIf { it.isNotBlank() } ?: DEFAULT_DECK
 
     /** Ask AnkiDroid to sync with AnkiWeb when leaving the player, if words were added. */
     val ankiSyncOnExit: Boolean get() = prefs.getBoolean(KEY_ANKI_SYNC_ON_EXIT, false)
@@ -54,15 +61,17 @@ class LingoSettings(context: Context) {
         const val KEY_TARGET_LANGUAGE = "target_language"
         const val KEY_FALLBACK_SOURCE = "fallback_source_language"
         const val KEY_TRANSLATE_LINE = "translate_line"
+        const val KEY_NATIVE_TRANSCRIPTION = "native_transcription"
         const val KEY_OFFLINE_FALLBACK = "offline_fallback"
         const val KEY_ANKI_ENABLED = "anki_enabled"
         const val KEY_ANKI_BUTTON = "anki_button"
-        const val KEY_ANKI_DECK = "anki_deck_parent"
+        const val KEY_ANKI_AUDIO = "anki_audio"
+        const val KEY_ANKI_DECK = "anki_deck"
         const val KEY_ANKI_SYNC_ON_EXIT = "anki_sync_on_exit"
 
         const val DEFAULT_TARGET_LANGUAGE = "ru"
         const val DEFAULT_SOURCE_LANGUAGE = "en"
-        const val DEFAULT_DECK_PARENT = "Lingo"
+        const val DEFAULT_DECK = "Колодочка"
 
         /** Languages offered in the settings lists (ISO 639-1); names come from the system locale. */
         val LANGUAGES = listOf(

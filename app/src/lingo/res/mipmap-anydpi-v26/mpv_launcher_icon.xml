@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Curl Player launcher icon (overrides upstream's mpv icon); drawn by app/src/lingo/make_icons.py -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/lingo_icon_background" />
+    <foreground android:drawable="@mipmap/lingo_icon_foreground" />
+    <monochrome android:drawable="@mipmap/lingo_icon_monochrome" />
+</adaptive-icon>

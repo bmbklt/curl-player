@@ -35,6 +35,16 @@ class AnkiNoteTest {
         assertEquals("He <b>blew</b> it &amp; left &lt;again&gt;.", byName["Sentence"])
         assertEquals("Shetland S07E01 · 15:25", byName["Source"])
         assertEquals("en → ru", byName["Languages"])
+        assertEquals("блоу", byName["Transcription"])
+        assertEquals("", byName["Audio"])
+    }
+
+    @Test
+    fun audioTagGoesInItsField() {
+        val byName = AnkiNote.FIELDS.zip(AnkiNote.fields(blow, "[sound:blow.mp3]")).toMap()
+        assertEquals("[sound:blow.mp3]", byName["Audio"])
+        assertTrue(AnkiNote.FRONT.contains("{{Audio}}"))
+        assertTrue(AnkiNote.BACK.contains("{{Transcription}}"))
     }
 
     @Test
@@ -49,16 +59,17 @@ class AnkiNoteTest {
         val bare = blow.copy(forms = null, pronunciation = null, sentenceTranslation = null, mediaTitle = null,
             mediaPositionMs = null, senses = emptyList())
         val byName = AnkiNote.FIELDS.zip(AnkiNote.fields(bare)).toMap()
-        listOf("Meanings", "Forms", "Pronunciation", "SentenceTranslation", "Source")
+        listOf("Meanings", "Forms", "Pronunciation", "SentenceTranslation", "Source", "Transcription", "Audio")
             .forEach { assertEquals(it, "", byName[it]) }
     }
 
     @Test
-    fun deckPerLanguage() {
-        assertEquals("Lingo::English", AnkiNote.deckName("en"))
-        assertEquals("Lingo::French", AnkiNote.deckName("fr"))
-        assertEquals("Lingo::Spanish", AnkiNote.deckName("es"))
-        assertEquals("Lingo::xx", AnkiNote.deckName("xx"))
+    fun tagsNameTheAppLanguagesShowAndEpisode() {
+        assertEquals(
+            "Curl_Player lang::en-ru Shetland Shetland::S07E01",
+            AnkiNote.joinTags(AnkiNote.tags(blow)),
+        )
+        assertEquals("Curl_Player lang::en-ru", AnkiNote.joinTags(AnkiNote.tags(blow.copy(mediaTitle = null))))
     }
 
     @Test
@@ -70,7 +81,6 @@ class AnkiNoteTest {
     @Test
     fun joining() {
         assertEquals("a\u001fb\u001f", AnkiNote.joinFields(listOf("a", "b", "")))
-        assertEquals("mpvNova_Lingo Lingo::en-ru", AnkiNote.joinTags(AnkiNote.tags(blow)))
         assertEquals("two_words", AnkiNote.joinTags(setOf("two words")))
     }
 

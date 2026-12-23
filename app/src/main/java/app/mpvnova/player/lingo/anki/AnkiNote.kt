@@ -1,6 +1,8 @@
 package app.mpvnova.player.lingo.anki
 
 import app.mpvnova.player.lingo.store.SavedTerm
+import app.mpvnova.player.lingo.transcribe.Transcribers
+import app.mpvnova.player.lingo.translate.LanguagePair
 import java.util.Locale
 
 /**
@@ -11,21 +13,21 @@ import java.util.Locale
  * made with an older type stay as they are.
  */
 object AnkiNote {
-    const val MODEL_NAME = "mpvNova Lingo v1"
+    const val MODEL_NAME = "mpvNova Lingo v2"
     const val CARD_NAME = "Recognition"
-    const val DECK_PARENT = "Lingo"
 
     val FIELDS = listOf(
         "Term", "Translation", "Meanings", "Forms", "Pronunciation",
-        "Sentence", "SentenceTranslation", "Source", "Languages",
+        "Sentence", "SentenceTranslation", "Source", "Languages", "Transcription", "Audio",
     )
 
     const val FRONT = """<div class="term">{{Term}}</div>
+{{Audio}}
 <div class="sentence">{{Sentence}}</div>"""
 
     const val BACK = """{{FrontSide}}
 <hr id="answer">
-{{#Pronunciation}}<div class="pron">[{{Pronunciation}}]</div>{{/Pronunciation}}
+{{#Pronunciation}}<div class="pron">[{{Pronunciation}}]{{#Transcription}} [{{Transcription}}]{{/Transcription}}</div>{{/Pronunciation}}
 <div class="translation">{{Translation}}</div>
 {{#Forms}}<div class="forms">{{Forms}}</div>{{/Forms}}
 {{#Meanings}}<div class="meanings">{{Meanings}}</div>{{/Meanings}}
@@ -50,20 +52,16 @@ object AnkiNote {
     private const val SECONDS_PER_MINUTE = 60L
     private const val SECONDS_PER_HOUR = 3600L
 
-    /** One deck per subtitle language under [parent], e.g. "Lingo::English", "Lingo::French". */
-    fun deckName(sourceLanguage: String, parent: String = DECK_PARENT): String {
-        val name = Locale.forLanguageTag(sourceLanguage).getDisplayLanguage(Locale.ENGLISH)
-            .takeIf { it.isNotBlank() && !it.equals(sourceLanguage, ignoreCase = true) }
-            ?.replaceFirstChar { it.titlecase(Locale.ENGLISH) }
-            ?: sourceLanguage
-        return "$parent::$name"
-    }
+    /**
+     * The app's tag, the language pair ("lang::en-ru") and, when the title says, the show or
+     * film and the episode ("Друзья", "Друзья::S01E01").
+     */
+    fun tags(term: SavedTerm): Set<String> =
+        linkedSetOf("Curl_Player", "lang::${term.sourceLanguage}-${term.targetLanguage}") +
+            MediaTags.tags(term.mediaTitle)
 
-    fun tags(term: SavedTerm, parent: String = DECK_PARENT): Set<String> =
-        setOf("mpvNova_Lingo", "$parent::${term.sourceLanguage}-${term.targetLanguage}")
-
-    /** Field values in [FIELDS] order, as HTML. */
-    fun fields(term: SavedTerm): List<String> = listOf(
+    /** Field values in [FIELDS] order, as HTML. [audio] is AnkiDroid's "[sound:...]" tag, if any. */
+    fun fields(term: SavedTerm, audio: String = ""): List<String> = listOf(
         escape(term.term),
         escape(term.translation),
         term.senses.take(MAX_SENSES).joinToString("<br>") { sense ->
@@ -75,6 +73,9 @@ object AnkiNote {
         term.sentenceTranslation?.let(::escape).orEmpty(),
         listOfNotNull(term.mediaTitle, term.mediaPositionMs?.let(::formatPosition)).joinToString(" · ").let(::escape),
         "${term.sourceLanguage} → ${term.targetLanguage}",
+        Transcribers.native(term.pronunciation, LanguagePair(term.sourceLanguage, term.targetLanguage))
+            ?.let(::escape).orEmpty(),
+        audio,
     )
 
     /** Anki's field separator. */

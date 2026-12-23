@@ -28,4 +28,5 @@
     <string name="lingo_touch_seek_back" translatable="false">◀◀\n−10 s</string>
     <string name="lingo_touch_seek_forward" translatable="false">▶▶\n+10 s</string>
     <string name="lingo_touch_play_pause" translatable="false">Play or pause</string>
+    <string name="lingo_touch_pronounce" translatable="false">Pronounce</string>
 </resources>

@@ -12,9 +12,12 @@ import android.text.style.StyleSpan
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import app.mpvnova.player.R
+import app.mpvnova.player.lingo.settings.LingoSettings
+import app.mpvnova.player.lingo.transcribe.Transcribers
 import app.mpvnova.player.lingo.translate.LookupResult
 import app.mpvnova.player.lingo.translate.LookupState
 
@@ -25,8 +28,30 @@ import app.mpvnova.player.lingo.translate.LookupState
 class TranslationPanel(private val context: Context) {
 
     private val scale = LingoUiScale.of(context)
+    private val settings = LingoSettings(context)
 
     private val headerView = text(HEADER_SP, Color.WHITE, bold = true)
+
+    /** Touch only: says the word or phrase aloud. */
+    private val speakButton = ImageView(context).apply {
+        setImageResource(R.drawable.lingo_ic_speaker)
+        contentDescription = context.getString(R.string.lingo_touch_pronounce)
+        val pad = dp(SPEAK_PADDING_DP).toInt()
+        setPadding(pad, pad, pad, pad)
+        background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(SPEAK_BACKGROUND)
+        }
+        visibility = View.GONE
+    }
+
+    private val headerRow = LinearLayout(context).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        addView(headerView, LinearLayout.LayoutParams(WRAP, WRAP))
+        val size = dp(SPEAK_SIZE_DP).toInt()
+        addView(speakButton, LinearLayout.LayoutParams(size, size).apply { marginStart = dp(SPEAK_GAP_DP).toInt() })
+    }
     private val sensesView = text(BODY_SP, Color.WHITE).apply { setLineSpacing(dp(SENSE_LINE_GAP_DP), 1f) }
     private val lineView = text(LINE_SP, LINE_COLOR)
     private val statusView = text(STATUS_SP, MUTED_COLOR)
@@ -56,7 +81,7 @@ class TranslationPanel(private val context: Context) {
             setColor(PANEL_COLOR)
             cornerRadius = dp(CORNER_DP)
         }
-        addView(headerView)
+        addView(headerRow, LinearLayout.LayoutParams(WRAP, WRAP))
         addView(sensesView, gapParams())
         addView(lineView, gapParams())
         addView(statusView, gapParams())
@@ -70,9 +95,18 @@ class TranslationPanel(private val context: Context) {
         saveButton.visibility = if (onClick == null) View.GONE else View.VISIBLE
     }
 
+    /** Shows the speaker button (touch word mode) next to the term. */
+    fun setSpeakButton(onClick: (() -> Unit)?) {
+        speakButton.setOnClickListener(onClick?.let { action -> View.OnClickListener { action() } })
+        speakButton.visibility = if (onClick == null) View.GONE else View.VISIBLE
+    }
+
     /** [note] is what happened to the term since (e.g. "Saved · added to Lingo::English"). */
     fun show(result: LookupResult, maxWidthPx: Int, note: CharSequence? = null) {
         listOf(headerView, sensesView, lineView, statusView, noteView).forEach { it.maxWidth = maxWidthPx }
+        if (speakButton.visibility == View.VISIBLE) {
+            headerView.maxWidth = maxWidthPx - dp(SPEAK_SIZE_DP + SPEAK_GAP_DP).toInt()
+        }
         headerView.text = header(result)
         sensesView.setTextOrHide(senses(result))
         lineView.setTextOrHide(line(result))
@@ -84,6 +118,7 @@ class TranslationPanel(private val context: Context) {
     fun hide() {
         view.visibility = View.GONE
         setSaveButton(null)
+        setSpeakButton(null)
     }
 
     private fun header(result: LookupResult): CharSequence {
@@ -97,7 +132,7 @@ class TranslationPanel(private val context: Context) {
         val entry = result.entry
         val out = SpannableStringBuilder(result.request.selection)
         entry?.baseForm?.let { out.append("  →  ", ForegroundColorSpan(MUTED_COLOR), EXCLUSIVE).append(it) }
-        entry?.pronunciation?.let {
+        pronunciation(result)?.let {
             out.append("   ")
             out.appendStyled(
                 "[$it]",
@@ -111,6 +146,13 @@ class TranslationPanel(private val context: Context) {
             out.appendStyled(it.joinToString("  ·  "), ForegroundColorSpan(ACCENT_COLOR), RelativeSizeSpan(SMALL))
         }
         return out
+    }
+
+    /** The dictionary's pronunciation, in the learner's alphabet when that's on and possible. */
+    private fun pronunciation(result: LookupResult): String? {
+        val original = result.entry?.pronunciation ?: return null
+        if (!settings.nativeTranscription) return original
+        return Transcribers.native(original, result.request.pair) ?: original
     }
 
     private fun senses(result: LookupResult): CharSequence? {
@@ -204,6 +246,10 @@ class TranslationPanel(private val context: Context) {
         const val CORNER_DP = 12f
         const val GAP_DP = 8f
         const val SENSE_LINE_GAP_DP = 4f
+        const val SPEAK_SIZE_DP = 44f
+        const val SPEAK_PADDING_DP = 10f
+        const val SPEAK_GAP_DP = 14f
+        const val SPEAK_BACKGROUND = 0x33FFFFFF
 
         const val PANEL_COLOR = 0xE6101418.toInt()
         const val MUTED_COLOR = 0xFF9AA4AE.toInt()

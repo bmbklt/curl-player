@@ -11,7 +11,7 @@ A personal fork of [mpvNova](https://github.com/Laskco/mpvNova) for learning lan
 | Topic | Decision |
 |---|---|
 | Integration | Built into the player (fork), not a separate app |
-| App identity | `app.mpvnova.lingo` (debug: `app.mpvnova.lingo.debug`), name "mpvNova Lingo". Installs next to upstream mpvNova |
+| App identity | `app.mpvnova.lingo` (debug: `app.mpvnova.lingo.debug`), name "Curl Player"; launcher icon "Курл плеер" in app/src/lingo/res (drawn by app/src/lingo/make_icons.py, added to debug and release in app/lingo.gradle); TV banner "Курл плеер" in the debug/release res. Installs next to upstream mpvNova |
 | Word lookup | Google's unofficial free endpoint with `dt=bd` (meanings by part of speech, `base_form`) and `dt=rm` (pronunciation hint). No key. Offline fallback: ML Kit one-word translation. Yandex dropped: its free Dictionary API is gone and Yandex Translate is paid and has no dictionary entries |
 | Irregular forms / lemma | Built-in English irregular-verb list (blow · blew · blown; blew → blow) plus simple suffix rules (-s, -ed, -ing) to find the dictionary form |
 | Phrase / line translation | Google Translate via the unofficial free endpoint (no key). Chosen knowingly: it can be rate-limited or stop working, so it sits behind the `Translator` interface and can be swapped for the official Cloud Translation API or DeepL |
@@ -54,8 +54,12 @@ lingo/
     LearningStore.kt        save locally first, then export; failed exports stay pending and are retried
   anki/
     CardExporter.kt         interface + ExportResult (AnkiDroid now; AnkiConnect possible later)
-    AnkiNote.kt             note type "mpvNova Lingo v1" (fields, card template, CSS), deck per language
-                            ("Lingo::English", "Lingo::French"), tags; plain Kotlin, unit tested
+    AnkiNote.kt             note type "mpvNova Lingo v2" (fields incl. Transcription and Audio, card template, CSS);
+                            one deck from settings (default «Колодочка»); tags Curl_Player, lang::en-ru, show,
+                            show::S01E01; plain Kotlin, unit tested
+    MediaTags.kt            show / film name and SxxEyy from the media title ("Друзья · S1 E1", "Show.S02E14.mkv")
+    PronunciationAudio.kt   card audio on Save: WooordHunt US + UK recordings (English words), Google Translate's
+                            voice as the fallback; files go to AnkiDroid's media via a FileProvider URI
     AnkiDroidExporter.kt    AnkiDroid's content provider used directly (no JitPack / GPL API library);
                             needs the runtime permission com.ichi2.anki.permission.READ_WRITE_DATABASE
     AnkiInstallPrompt.kt    AnkiDroid missing: dialog with "Open Google Play" (GitHub APK link on TV, where Play
@@ -68,6 +72,15 @@ lingo/
                             show/hide the controls with a centre play/pause button; double tap left/right =
                             previous/next subtitle line (touch/LineSkip.kt), middle = play/pause. Listens on
                             binding.outside, so no upstream hook
+  transcribe/                Russian-letter transcription ("hello" [хэло́у]) from Google's respelling; registry per
+                            language pair, only en→ru so far; setting to show the original instead
+  speech/Pronouncer.kt      speaker button in the translation panel (touch): device text-to-speech in the subtitle's
+                            language (TTS_SERVICE query in the manifest), Google Translate's online voice when the
+                            engine has no voice for it
+  subtitle/PlaylistSubtitles.kt
+                            series from other apps come as a playlist ("video_list" + "video_list.subtitles", one Bundle
+                            of uris/names per episode); ExternalPlayerActivity drops those, so the playing episode's
+                            subtitles are copied into "subs"/"subs.name" first (one-line hook in startPlayer)
   PlaybackDebugLog.kt       debug builds: logs the launching intent and mpv's subtitle tracks (tag LingoLaunch)
   subtitle/ExternalSubtitleLabel.kt
                             title + language for subtitles other apps pass ("subs" / "subs.name"); hook in
@@ -88,7 +101,7 @@ lingo/
 Rules that keep the multi-language path open:
 - Nothing assumes English: no `split(" ")`. Tokenizing, lemma hints and prompts all take a `LanguagePair`.
 - The source language comes from the subtitle track metadata and falls back to a setting. The target language is a setting (default `ru`).
-- Every stored term records its language pair. Anki decks are chosen per language.
+- Every stored term records its language pair. Anki cards carry it as a `lang::<src>-<tgt>` tag (one deck for all).
 - Providers state which pairs they support. The registry skips ones that can't serve the current pair, e.g. a missing ML Kit model triggers a download, or a failing online provider falls back to ML Kit.
 - Typing API keys and URLs with a remote is painful, so settings can also be set with `adb shell am broadcast` (debug builds) or imported from a small JSON file.
 
@@ -103,7 +116,8 @@ Rules that keep the multi-language path open:
 | 4 | `LingoDb` v2, `LearningStore`, `AnkiNote`, `AnkiDroidExporter`, `SaveFlow` | ✅ On the box: OK on a shown lookup saves it, first save asks for AnkiDroid access, pending words go to AnkiDroid as soon as it's granted, deck "Lingo::English"; user confirmed after an AnkiWeb sync. Saved-words list moved to phase 5 | 2–4M |
 | 5 | Polish | Done on the device: settings card with every Lingo option, saved-words list (delete, send pending to AnkiDroid), translation cache clearing; AnkiDroid button in the player bar (after audio, can be hidden/reordered like upstream buttons, auto-hidden if AnkiDroid isn't installed); optional AnkiWeb sync on player exit (off by default); "Курл плеер" launcher banner; upstream updater off (`BuildConfig.UPSTREAM_UPDATES`); build + rebase guide in BUILDING_LINGO.md. Already handled: no line / picture-based subtitles (toast), two-line cues. Still open: touch support for phones/tablets | 1–2M |
 | 5b | Phones and tablets | Done (tested in the Pixel 2 emulator, Android 12): one tap on the subtitles pauses and shows the line translation, tap a word / drag over words to look up, Save button, tap the video to resume, Back closes (also via the back dispatcher for Android 16 gesture Back); taps elsewhere toggle the player controls (upstream has no touch support in the player); AnkiDroid install prompt (also on TV). A capitalised word at the start of a sentence is looked up in lowercase first (back to the capitalised form if that finds nothing, so names still work); when the dictionary's meanings miss the plain translation, it is shown above them ("are" → являются, noun ар). Known: the system nav bar can stay visible after a dialog on phones | ~2M |
-| 5c | Phone/tablet polish | Centre play/pause button, double-tap previous/next line (replay the current line when well into it, 10 s seeks without subtitles), names for subtitles from other apps, launch debug log. Tested in the emulator; subtitle names confirmed on the tablet. Some apps send no subtitles for some sources | ~2M |
+| 5c | Phone/tablet polish | Centre play/pause button, double-tap previous/next line (replay the current line when well into it, 10 s seeks without subtitles), names for subtitles from other apps, launch debug log. Tested in the emulator; subtitle names confirmed on the tablet. Series from other apps: subtitles arrive per episode in its playlist, now picked up. Pronunciation button (touch) | ~3M |
+| 5d | Pronunciation and richer cards | Speaker button in the translation panel (touch); series from other apps get their per-episode subtitles; Russian-letter transcription; cards with WooordHunt US + UK audio (Google voice fallback) and a Transcription field; deck «Колодочка»; show and episode tags; app renamed "Curl Player" with a "Курл плеер" icon. All confirmed on the tablet | ~3M |
 | 6 | (later) official Google / DeepL / offline Wiktionary providers, more languages, reverse direction | Configure and go | ~1M each |
 
 ## Known risks

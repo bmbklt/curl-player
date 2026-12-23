@@ -48,7 +48,7 @@ class LingoPreferenceFragment : StyledPreferenceFragment(R.xml.pref_lingo) {
             Preference.SummaryProvider<ListPreference> { getString(R.string.lingo_pref_source_summary, it.entry) }
         findPreference<EditTextPreference>(LingoSettings.KEY_ANKI_DECK)?.summaryProvider =
             Preference.SummaryProvider<EditTextPreference> {
-                getString(R.string.lingo_pref_anki_deck_summary, settings.ankiDeckParent)
+                getString(R.string.lingo_pref_anki_deck_summary, settings.ankiDeck)
             }
         onClick(KEY_ANKI_OPEN) {
             if (!AnkiDroidExporter.open(requireContext())) offerAnkiInstall()

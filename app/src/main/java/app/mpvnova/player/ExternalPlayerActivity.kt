@@ -61,6 +61,7 @@ class ExternalPlayerActivity : Activity() {
     }
 
     private fun startPlayer(source: Intent) {
+        app.mpvnova.player.lingo.subtitle.PlaylistSubtitles.addCurrentEpisodeSubtitles(source) // Lingo
         clearPendingSubtitleCopy(cancel = true)
         val caller = source.getStringExtra(EXTRA_EXTERNAL_CALLER_PACKAGE) ?: resolveCallerPackage()
         val playerClass = if (caller == STREMIO_PACKAGE) {

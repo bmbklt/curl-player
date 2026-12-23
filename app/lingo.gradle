@@ -11,6 +11,14 @@ android {
         // (guard at the top of AppUpdateManager.checkForUpdates).
         buildConfigField 'boolean', 'UPSTREAM_UPDATES', 'false'
     }
+
+    // Curl Player launcher icon ("Курл плеер"), overriding upstream's mpv icon in every
+    // build; drawn by src/lingo/make_icons.py. App names and TV banners stay per build type
+    // in src/debug and src/release.
+    sourceSets {
+        debug.res.srcDirs += 'src/lingo/res'
+        release.res.srcDirs += 'src/lingo/res'
+    }
 }
 
 dependencies {

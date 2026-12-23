@@ -47,6 +47,8 @@ internal class WordMode(
     private val onSelectionChanged: () -> Unit,
     /** Called on OK while a lookup for the current selection is shown: save it. */
     private val onSave: (LookupResult, SubtitleTrackLine) -> Unit,
+    /** Speaker button: say (text, in this language) aloud. */
+    private val onPronounce: (String, String?) -> Unit,
 ) {
     private val handler = Handler(Looper.getMainLooper())
     private val overlay by lazy { WordPickerOverlay(activity).also { it.touchListener = touchListener } }
@@ -285,6 +287,13 @@ internal class WordMode(
         overlay.translation.show(result, overlay.translationMaxWidthPx, note)
         overlay.setCanSave(result.entry != null)
         overlay.translation.setSaveButton(if (touchMode && result.entry != null) ::saveShown else null)
+        overlay.translation.setSpeakButton(
+            if (touchMode && !result.request.isLineOnly) {
+                { onPronounce(result.request.selection, result.request.pair.source) }
+            } else {
+                null
+            },
+        )
     }
 
     /** Touch Save button: store the lookup shown for the current selection. */

@@ -13,6 +13,7 @@ import app.mpvnova.player.applyPlayerUiCustomization
 import app.mpvnova.player.lingo.anki.AnkiDroidExporter
 import app.mpvnova.player.lingo.anki.AnkiInstallPrompt
 import app.mpvnova.player.lingo.settings.LingoSettings
+import app.mpvnova.player.lingo.speech.Pronouncer
 import app.mpvnova.player.lingo.store.LingoDb
 import app.mpvnova.player.lingo.subtitle.SubtitleLineSource
 import app.mpvnova.player.lingo.subtitle.SubtitleSnapshot
@@ -53,6 +54,7 @@ internal class LingoController(private val activity: MPVActivity) {
         onSelected = ::onWordSelected,
         onSelectionChanged = ::cancelLookup,
         onSave = { result, line -> saveFlow.save(result, line) },
+        onPronounce = { text, language -> pronouncer.speak(text, language) },
     )
 
     private val settings by lazy { LingoSettings(activity) }
@@ -61,6 +63,8 @@ internal class LingoController(private val activity: MPVActivity) {
     private val saveFlow: SaveFlow =
         SaveFlow(activity, dbLazy, lazy { settings }, ::offerAnkiInstall) { wordMode.showNote(it) }
     private val mlKit by lazy { MlKitTranslator() }
+    private val pronouncerLazy = lazy { Pronouncer(activity) }
+    private val pronouncer by pronouncerLazy
     private val worker: ExecutorService by lazy { Executors.newFixedThreadPool(LOOKUP_THREADS) }
 
     /** Providers in order of preference; adding one (DeepL, official Google, ...) is a list entry. */
@@ -135,6 +139,7 @@ internal class LingoController(private val activity: MPVActivity) {
         if (activity.isFinishing) saveFlow.syncIfWanted()
         saveFlow.onDestroy()
         mlKit.close()
+        if (pronouncerLazy.isInitialized()) pronouncer.shutdown()
         if (dbLazy.isInitialized()) db.close()
         activity.lifecycle.removeObserver(lifecycleObserver)
         removeMpvObserver(playerEvents)
