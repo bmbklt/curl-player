@@ -1,0 +1,7 @@
+<!-- English is the intended fallback for languages without a translation -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <!-- Upstream's updater texts with this app's name -->
+    <string name="update_current_title">Curl Player is up to date</string>
+    <string name="update_invalid_apk">The downloaded file is not a valid Curl Player update.</string>
+    <string name="update_install_permission_message">Android needs permission before Curl Player can open a downloaded APK. Turn on \"Allow from this source\", then return here and the installer will open.</string>
+</resources>

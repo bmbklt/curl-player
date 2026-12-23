@@ -8,16 +8,30 @@ rootProject.file('local.properties').with { file ->
     if (file.exists()) file.withInputStream { lingoLocal.load(it) }
 }
 
+// Curl Player's own version. A release is the git tag "v" + this number; the updater compares the two.
+def curlVersion = '0.1.0'
+def (curlMajor, curlMinor, curlPatch) = curlVersion.tokenize('.')*.toInteger()
+
 android {
     defaultConfig {
         // Own app ID so the fork installs next to upstream mpvNova.
         // Upstream's debug build type appends '.debug' -> app.mpvnova.lingo.debug
         applicationId = 'app.mpvnova.lingo'
-        // Upstream's in-app updater would offer upstream mpvNova builds: off in the fork
-        // (guard at the top of AppUpdateManager.checkForUpdates).
-        buildConfigField 'boolean', 'UPSTREAM_UPDATES', 'false'
+        versionName = curlVersion
+        // Must grow with every release, or Android refuses the update: 1.2.3 -> 10203.
+        versionCode = curlMajor * 10000 + curlMinor * 100 + curlPatch
+        // Where the in-app updater looks for releases.
+        buildConfigField 'String', 'UPDATE_REPO', '"bmbklt/curl-player"'
+        buildConfigField 'boolean', 'SELF_UPDATE', 'true'
         // Default Curl Cards server, e.g. lingo.cardsUrl=https://cards.example.org
         buildConfigField 'String', 'CARDS_URL', "\"${lingoLocal.getProperty('lingo.cardsUrl', '')}\""
+    }
+
+    buildTypes {
+        debug {
+            // Another app ID and key than the releases: an update would install a second app.
+            buildConfigField 'boolean', 'SELF_UPDATE', 'false'
+        }
     }
 
     // Curl Player launcher icon ("Курл плеер"), overriding upstream's mpv icon in every
@@ -27,6 +41,22 @@ android {
         debug.res.srcDirs += 'src/lingo/res'
         release.res.srcDirs += 'src/lingo/res'
     }
+}
+
+// The files of a GitHub release. The updater looks for these names (AppUpdateVersioning.kt).
+tasks.register('prepareCurlRelease', Sync) {
+    dependsOn 'assembleDefaultRelease'
+    from(layout.buildDirectory.dir('outputs/apk/default/release')) {
+        include 'app-default-arm64-v8a-release.apk', 'app-default-armeabi-v7a-release.apk', 'app-default-universal-release.apk'
+        rename { name -> name.replace('app-default-', 'curl-player-').replace('-release', '') }
+    }
+    into layout.buildDirectory.dir('outputs/curl-release')
+}
+
+// For the release workflow: prints the version alone.
+tasks.register('printCurlVersion') {
+    def version = curlVersion
+    doLast { println version }
 }
 
 dependencies {

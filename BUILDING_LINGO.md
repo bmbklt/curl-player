@@ -72,37 +72,8 @@ Not sure which one a device needs? `adb shell getprop ro.product.cpu.abi`.
 The debug build installs as **app.mpvnova.lingo.debug** ("mpvNova Lingo (debug)"),
 next to upstream mpvNova, without replacing it.
 
-### Release build (optional)
-
-A release build is smaller and faster (shrunk and optimized) and installs as
-**app.mpvnova.lingo**. It must be signed with your own key:
-
-```sh
-# once: create a key (keep the file and passwords safe; you need the same key for every update)
-keytool -genkeypair -v -keystore ~/lingo-release.jks -alias lingo \
-  -keyalg RSA -keysize 4096 -validity 10000
-```
-
-Then either create `keystore.properties` in the repo root (git-ignored):
-
-```properties
-storeFile=/Users/<you>/lingo-release.jks
-storePassword=...
-keyAlias=lingo
-keyPassword=...
-```
-
-or export `MPVNOVA_STORE_FILE`, `MPVNOVA_STORE_PASSWORD`, `MPVNOVA_KEY_ALIAS`,
-`MPVNOVA_KEY_PASSWORD`. Build with:
-
-```sh
-sh ./gradlew :app:assembleDefaultRelease --console=plain -q
-```
-
-Output: `app/build/outputs/apk/default/release/`. Without signing settings Gradle
-prints a warning and the APKs are unsigned (Android won't install them).
-
-Debug and release have different app IDs, so they don't share settings or saved words.
+The debug build doesn't update itself. The builds people install come from GitHub: see
+[Releases](#6-releases).
 
 ## 3. Install on a device
 
@@ -157,7 +128,8 @@ The hooks are:
   (its card), `ShellSettingsHost.kt` (opens `LingoPreferenceFragment`)
 - Player AnkiDroid button: `res/layout/player.xml`, `PlayerUiCustomization.kt`,
   `PlayerUiCustomizationApply.kt`, `MPVActivityRefreshUI.kt`, `MPVActivityListenerSetup.kt`
-- `AppUpdateManager.kt`: updater switched off
+- Updater: `AppUpdateTypes.kt` (the repository it asks), `AppUpdateVersioning.kt` (names of the APK files),
+  `AppUpdateManager.kt` and `AppUpdateAvailability.kt` (off in debug builds)
 - `AndroidManifest.xml`: AnkiDroid permission and package query
 - `app/build.gradle`: last line `apply from: 'lingo.gradle'`
 - `.gitignore`: allows the Lingo unit tests
@@ -166,3 +138,48 @@ The app name and the "Курл плеер" launcher banner live in `app/src/debu
 `app/src/release/res/`, which override upstream's resources without editing them.
 
 After the rebase, build, run the checks above and install.
+
+## 6. Releases
+
+Pushing a version tag makes GitHub build, sign and publish the APKs
+(`.github/workflows/curl-player-release.yml`). The app then offers them under Settings → App updates.
+
+### Once: the signing key
+
+Android only installs an update signed with the same key as the installed app. **If the key is lost, nobody can
+update: everyone has to uninstall and start again.** Keep the file and its password in a password manager.
+
+```sh
+keytool -genkeypair -keystore ~/curl-player-release.jks -alias curl-player \
+  -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Curl Player"
+base64 -i ~/curl-player-release.jks | pbcopy      # copies the key for the first secret below
+```
+
+In the GitHub repository, Settings → Secrets and variables → Actions → New repository secret:
+
+| Secret | Value |
+|---|---|
+| `CURL_KEYSTORE_BASE64` | paste what the second command copied |
+| `CURL_STORE_PASSWORD` | the password you chose |
+| `CURL_KEY_ALIAS` | `curl-player` |
+
+### Each release
+
+1. Raise `curlVersion` in `app/lingo.gradle`, for example to `0.1.1`, and commit.
+2. Tag that commit with the same number and push both:
+
+```sh
+git push curl HEAD:main
+git tag v0.1.1 && git push curl v0.1.1
+```
+
+The workflow stops if the tag and `curlVersion` differ, or a unit test fails. Published builds contain no Curl Cards
+address: enter it on the device, in Settings → Language learning.
+
+### A release build on your own machine
+
+Put `storeFile`, `storePassword`, `keyAlias` and `keyPassword` in `keystore.properties` in the repo root
+(git-ignored), then `sh ./gradlew :app:prepareCurlRelease --console=plain -q`. The APKs land in
+`app/build/outputs/curl-release/`. A local build includes `lingo.cardsUrl` from `local.properties`, so don't publish it.
+
+Releases install as **app.mpvnova.lingo** and debug builds as **app.mpvnova.lingo.debug**: two apps that share nothing.

@@ -1,5 +1,7 @@
 package app.mpvnova.player.preferences
 
+import app.mpvnova.player.BuildConfig
+
 internal data class GlassDialogOptions(
     val title: String,
     val version: String? = null,
@@ -23,8 +25,10 @@ internal data class ReleaseInfo(
     val downloadUrl: String
 )
 
-internal const val LATEST_RELEASE_URL = "https://api.github.com/repos/Laskco/mpvNova/releases/latest"
-internal const val RELEASES_LIST_URL = "https://api.github.com/repos/Laskco/mpvNova/releases?per_page=10"
+// Curl Player: the fork's own releases (app/lingo.gradle).
+private const val RELEASES_API = "https://api.github.com/repos/${BuildConfig.UPDATE_REPO}/releases"
+internal const val LATEST_RELEASE_URL = "$RELEASES_API/latest"
+internal const val RELEASES_LIST_URL = "$RELEASES_API?per_page=10"
 internal const val UPDATE_CACHE_DIR = "updates"
 internal const val APK_MIME_TYPE = "application/vnd.android.package-archive"
 internal const val IGNORED_UPDATE_TAG_KEY = "ignored_update_tag"

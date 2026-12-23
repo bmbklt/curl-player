@@ -71,7 +71,7 @@ class AppUpdateManager(internal val activity: Activity) {
         respectIgnored: Boolean = false,
         showProgress: Boolean = true
     ) {
-        if (!app.mpvnova.player.BuildConfig.UPSTREAM_UPDATES) { // mpvNova Lingo: no upstream builds
+        if (!app.mpvnova.player.BuildConfig.SELF_UPDATE) { // Curl Player: test builds don't update
             if (showIfCurrent) showError(activity.getString(R.string.lingo_updates_disabled))
             return
         }

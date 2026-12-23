@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<!-- English is the intended fallback for languages without a translation -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <!-- mpvNova Lingo: settings section and player button. Russian in values-ru. -->
     <string name="lingo_pref_header">Language learning</string>
     <string name="lingo_pref_header_summary">Word lookup in subtitles, translation, AnkiDroid, Telegram</string>
@@ -48,7 +49,7 @@
     <string name="lingo_cache_cleared">Translation cache cleared</string>
 
     <string name="lingo_btn_anki">AnkiDroid</string>
-    <string name="lingo_updates_disabled">Updates are off in this build. Rebuild it from source (see BUILDING_LINGO.md)</string>
+    <string name="lingo_updates_disabled">This is a test build, so it doesn\'t update itself. Install Curl Player from github.com/bmbklt/curl-player to get updates</string>
     <string name="lingo_anki_install_title">AnkiDroid is not installed</string>
     <string name="lingo_anki_install_message">Saved words stay in this app and are added to AnkiDroid once it is installed. AnkiDroid is free on Google Play (or %1$s).</string>
     <string name="lingo_anki_install_message_tv">Saved words stay in this app and are added to AnkiDroid once it is installed. On Android TV, Google Play usually doesn\'t offer AnkiDroid: install the APK from %1$s (armeabi-v7a for 32-bit boxes like the Mi Box S), for example with a file manager or adb.</string>

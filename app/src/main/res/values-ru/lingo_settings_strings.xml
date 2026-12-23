@@ -47,7 +47,7 @@
     <string name="lingo_cache_cleared">Кэш переводов очищен</string>
 
     <string name="lingo_btn_anki">AnkiDroid</string>
-    <string name="lingo_updates_disabled">Обновления в этой сборке выключены. Соберите её из исходников (см. BUILDING_LINGO.md)</string>
+    <string name="lingo_updates_disabled">Это тестовая сборка, она не обновляется сама. Чтобы получать обновления, установите Curl Player с github.com/bmbklt/curl-player</string>
     <string name="lingo_anki_install_title">AnkiDroid не установлен</string>
     <string name="lingo_anki_install_message">Сохранённые слова остаются в приложении и попадут в AnkiDroid, когда вы его установите. AnkiDroid бесплатный, он есть в Google Play (или %1$s).</string>
     <string name="lingo_anki_install_message_tv">Сохранённые слова остаются в приложении и попадут в AnkiDroid, когда вы его установите. На Android TV в Google Play обычно нет AnkiDroid: установите APK с %1$s (armeabi-v7a для 32-битных приставок вроде Mi Box S), например через файловый менеджер или adb.</string>

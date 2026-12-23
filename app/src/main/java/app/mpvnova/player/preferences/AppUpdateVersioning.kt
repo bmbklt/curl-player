@@ -64,12 +64,12 @@ internal fun chooseBestApkAsset(assets: List<JSONObject>): JSONObject? =
         Build.VERSION.SDK_INT,
     ) { it.optString("name") }
 
-private inline fun <T> choosePreferredApk(
+internal inline fun <T> choosePreferredApk(
     assets: List<T>, supportedAbis: List<String>, sdkInt: Int, nameOf: (T) -> String,
 ): T? {
     val compatibleAbis = supportedAbis.map { it.lowercase(Locale.ROOT) }.filter { it in KNOWN_ABIS }
     if (sdkInt < Build.VERSION_CODES.M || compatibleAbis.isEmpty()) return null
-    val preferredNames = (compatibleAbis + "universal").map { "app-default-$it-release.apk" }
+    val preferredNames = (compatibleAbis + "universal").map { "curl-player-$it.apk" }
     var bestRank = preferredNames.size
     var best: T? = null
     for (asset in assets) {

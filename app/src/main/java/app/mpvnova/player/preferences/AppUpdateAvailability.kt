@@ -73,6 +73,7 @@ object AppUpdateAvailability {
     }
 
     fun checkSilentlyIfStale(context: Context, maxAgeMs: Long = DEFAULT_PEEK_MAX_AGE_MS) {
+        if (!BuildConfig.SELF_UPDATE) return // Curl Player: test builds don't update
         val elapsedMs = currentElapsedRealtimeMs()
         if (latestRelease != null && elapsedMs - lastCheckedAtMs < maxAgeMs) return
         if (latestRelease == null && lastAttemptAtMs > 0L && elapsedMs - lastAttemptAtMs < FAILED_PEEK_COOLDOWN_MS) {
