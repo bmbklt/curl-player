@@ -12,6 +12,11 @@
     <string name="lingo_status_translating_line" translatable="false">Translating the line…</string>
     <string name="lingo_saving" translatable="false">Saving…</string>
     <string name="lingo_saved_on_device" translatable="false">Saved on this device (adding to AnkiDroid is off)</string>
+    <string name="lingo_saved" translatable="false">Saved</string>
+    <string name="lingo_telegram_sending" translatable="false">Telegram…</string>
+    <string name="lingo_telegram_added" translatable="false">Telegram ✓</string>
+    <string name="lingo_telegram_later" translatable="false">Telegram: will send later</string>
+    <string name="lingo_telegram_reconnect" translatable="false">Telegram: connect again in settings</string>
     <string name="lingo_save_failed" translatable="false">Could not save the word</string>
     <string name="lingo_saved_to_anki" translatable="false">Saved · added to %1$s</string>
     <string name="lingo_already_saved_in_anki" translatable="false">Already saved and in Anki</string>

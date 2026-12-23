@@ -68,14 +68,6 @@
             android:title="@string/lingo_pref_anki_enabled_title"
             android:summary="@string/lingo_pref_anki_enabled_summary" />
 
-        <SwitchPreferenceCompat
-            android:defaultValue="true"
-            app:iconSpaceReserved="false"
-            android:dependency="anki_enabled"
-            android:key="anki_audio"
-            android:title="@string/lingo_pref_anki_audio_title"
-            android:summary="@string/lingo_pref_anki_audio_summary" />
-
         <EditTextPreference
             android:defaultValue="Колодочка"
             app:iconSpaceReserved="false"
@@ -107,7 +99,30 @@
 
     <PreferenceCategory
         app:iconSpaceReserved="false"
+        android:title="@string/lingo_pref_category_cards">
+
+        <Preference
+            app:iconSpaceReserved="false"
+            android:key="cards_connect"
+            android:title="@string/lingo_cards_connect_title" />
+
+        <EditTextPreference
+            app:iconSpaceReserved="false"
+            android:key="cards_url"
+            android:title="@string/lingo_pref_cards_url_title" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
         android:title="@string/lingo_pref_category_words">
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            app:iconSpaceReserved="false"
+            android:key="anki_audio"
+            android:title="@string/lingo_pref_anki_audio_title"
+            android:summary="@string/lingo_pref_anki_audio_summary" />
 
         <Preference
             app:iconSpaceReserved="false"

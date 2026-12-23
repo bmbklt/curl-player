@@ -137,10 +137,9 @@ internal class LingoController(private val activity: MPVActivity) {
         playerTouch.detach()
         worker.shutdownNow()
         if (activity.isFinishing) saveFlow.syncIfWanted()
-        saveFlow.onDestroy()
+        saveFlow.onDestroy { if (dbLazy.isInitialized()) db.close() }
         mlKit.close()
         if (pronouncerLazy.isInitialized()) pronouncer.shutdown()
-        if (dbLazy.isInitialized()) db.close()
         activity.lifecycle.removeObserver(lifecycleObserver)
         removeMpvObserver(playerEvents)
         subtitles.detach()

@@ -2,6 +2,7 @@ package app.mpvnova.player.lingo.settings
 
 import android.content.Context
 import android.content.SharedPreferences
+import app.mpvnova.player.BuildConfig
 
 /**
  * Lingo preferences, kept in their own file ([FILE]) so they never mix with upstream settings.
@@ -36,13 +37,15 @@ class LingoSettings(context: Context) {
     /** Show the "open AnkiDroid" button in the player bar (only if AnkiDroid is installed). */
     val ankiButton: Boolean get() = prefs.getBoolean(KEY_ANKI_BUTTON, true)
 
-    /** Attach a pronunciation recording to new cards. */
+    /** Attach pronunciation recordings to new cards (AnkiDroid and Curl Cards). */
     val ankiAudio: Boolean get() = prefs.getBoolean(KEY_ANKI_AUDIO, true)
 
-    /** Parent deck; words go to "<parent>::<language>", e.g. "Lingo::English". */
     /** Deck for new cards (Anki sub-decks with "::" work too). */
     val ankiDeck: String
         get() = string(KEY_ANKI_DECK)?.trim()?.trim(':')?.takeIf { it.isNotBlank() } ?: DEFAULT_DECK
+
+    /** Curl Cards server used when connecting; the default comes from local.properties. */
+    val cardsUrl: String get() = string(KEY_CARDS_URL)?.trim() ?: BuildConfig.CARDS_URL
 
     /** Ask AnkiDroid to sync with AnkiWeb when leaving the player, if words were added. */
     val ankiSyncOnExit: Boolean get() = prefs.getBoolean(KEY_ANKI_SYNC_ON_EXIT, false)
@@ -68,6 +71,7 @@ class LingoSettings(context: Context) {
         const val KEY_ANKI_AUDIO = "anki_audio"
         const val KEY_ANKI_DECK = "anki_deck"
         const val KEY_ANKI_SYNC_ON_EXIT = "anki_sync_on_exit"
+        const val KEY_CARDS_URL = "cards_url"
 
         const val DEFAULT_TARGET_LANGUAGE = "ru"
         const val DEFAULT_SOURCE_LANGUAGE = "en"

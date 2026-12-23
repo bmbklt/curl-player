@@ -1,6 +1,7 @@
 package app.mpvnova.player.lingo.store
 
 import app.mpvnova.player.lingo.anki.CardExporter
+import app.mpvnova.player.lingo.anki.Destination
 import app.mpvnova.player.lingo.anki.ExportResult
 
 /** Storage of saved terms (implemented by [LingoDb]; faked in tests). */
@@ -10,52 +11,58 @@ interface SavedTermDao {
     /** Inserts [term] and returns its id. */
     fun insertSaved(term: SavedTerm): Long
 
-    fun markExported(id: Long, ankiNoteId: Long)
+    fun markExported(id: Long, destination: Destination, remoteId: Long)
 
-    /** Saved terms whose card isn't in Anki yet, oldest first. */
-    fun pendingExport(): List<SavedTerm>
+    /** Saved terms still to be sent to [destination], oldest first. */
+    fun pendingExport(destination: Destination): List<SavedTerm>
 }
 
 /** What happened when the viewer pressed Save. */
 data class SaveOutcome(
     /** The term was saved earlier (nothing new was stored). */
     val alreadySaved: Boolean,
-    /** Result of sending it to Anki now, or null if it was already there. */
-    val export: ExportResult?,
+    /**
+     * Result per destination, filled in as they are tried: a missing entry means "not tried yet",
+     * null means the card was already there.
+     */
+    val exports: Map<Destination, ExportResult?> = emptyMap(),
 )
 
 /**
- * Saves terms locally first, then sends them to Anki. A term whose export fails stays
- * pending and is retried by [exportPending] (e.g. once AnkiDroid access is granted).
+ * Saves terms locally first, then sends them to every destination. The destinations are
+ * independent: a term one of them can't take now stays in that one's queue and is retried by
+ * [exportPending] (e.g. once AnkiDroid access is granted or the server is back).
  * Blocking: call on a background thread.
  */
-class LearningStore(private val dao: SavedTermDao, private val exporter: CardExporter) {
+class LearningStore(private val dao: SavedTermDao, private val exporters: List<CardExporter>) {
 
-    fun save(term: SavedTerm): SaveOutcome {
+    /** [onProgress] gets the outcome so far after each destination, in [exporters] order. */
+    fun save(term: SavedTerm, onProgress: (SaveOutcome) -> Unit = {}): SaveOutcome {
         val existing = dao.findSaved(term.sourceLanguage, term.targetLanguage, term.key)
-        return when {
-            existing == null -> {
-                val id = dao.insertSaved(term)
-                SaveOutcome(alreadySaved = false, export = export(term.copy(id = id)))
+        val stored = existing ?: term.copy(id = dao.insertSaved(term))
+        return exporters.fold(SaveOutcome(alreadySaved = existing != null)) { outcome, exporter ->
+            val result = if (stored.isIn(exporter.destination)) null else export(stored, exporter)
+            outcome.copy(exports = outcome.exports + (exporter.destination to result)).also(onProgress)
+        }
+    }
+
+    /**
+     * Sends the waiting terms of [destinations]; returns how many each one took. Stops with a
+     * destination as soon as it is unreachable.
+     */
+    fun exportPending(destinations: Set<Destination> = Destination.entries.toSet()): Map<Destination, Int> =
+        exporters.filter { it.destination in destinations }.associate { exporter ->
+            var added = 0
+            for (term in dao.pendingExport(exporter.destination)) {
+                val result = export(term, exporter)
+                if (result is ExportResult.Added) added++ else if (result.stopsBatch) break
             }
-            existing.ankiNoteId == null -> SaveOutcome(alreadySaved = true, export = export(existing))
-            else -> SaveOutcome(alreadySaved = true, export = null)
+            exporter.destination to added
         }
-    }
 
-    /** Sends pending terms to Anki; returns how many were added. Stops when Anki is unreachable. */
-    fun exportPending(): Int {
-        var added = 0
-        for (term in dao.pendingExport()) {
-            val result = export(term)
-            if (result is ExportResult.Added) added++ else if (result.stopsBatch) break
-        }
-        return added
-    }
-
-    private fun export(term: SavedTerm): ExportResult {
+    private fun export(term: SavedTerm, exporter: CardExporter): ExportResult {
         val result = exporter.export(term)
-        if (result is ExportResult.Added) dao.markExported(term.id, result.noteId)
+        if (result is ExportResult.Added) dao.markExported(term.id, exporter.destination, result.noteId)
         return result
     }
 }

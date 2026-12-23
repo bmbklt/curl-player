@@ -1,0 +1,21 @@
+{
+  "name": "curl-cards-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --disable-warning=ExperimentalWarning 'test/*.test.ts'",
+    "build": "esbuild src/main.ts --bundle --platform=node --target=node24 --format=esm --alias:grammy=grammy/web --outfile=dist/server.mjs --banner:js=\"import{createRequire}from'node:module';const require=createRequire(import.meta.url);\""
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.19.20",
+    "grammy": "^1.48.0",
+    "hono": "^4.13.28"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "esbuild": "^0.28.2",
+    "node": "^24.24.0",
+    "typescript": "^7.1.2"
+  }
+}

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="lingo_pref_header">Изучение языка</string>
-    <string name="lingo_pref_header_summary">Перевод слов из субтитров, AnkiDroid</string>
+    <string name="lingo_pref_header_summary">Перевод слов из субтитров, AnkiDroid, Telegram</string>
 
     <string name="lingo_pref_category_lookup">Перевод слов</string>
     <string name="lingo_pref_enabled_title">Перевод слов в плеере</string>
@@ -35,11 +35,11 @@
     <string name="lingo_delete_word_title">Удалить «%1$s»?</string>
     <string name="lingo_delete_word_message">Слово удалится с этого устройства. Карточка, уже добавленная в AnkiDroid, останется.</string>
     <string name="lingo_delete_word_confirm">Удалить</string>
-    <string name="lingo_pref_export_pending_title">Отправить ожидающие слова в AnkiDroid</string>
-    <string name="lingo_export_result">Отправлено в AnkiDroid: %1$d</string>
+    <string name="lingo_pref_export_pending_title">Отправить ожидающие слова</string>
+    <string name="lingo_export_result">Отправлено слов: %1$d</string>
     <string name="lingo_export_nothing">Нет слов для отправки</string>
     <string name="lingo_export_disabled">Добавление в AnkiDroid выключено</string>
-    <string name="lingo_export_failed">Ошибка AnkiDroid: %1$s</string>
+    <string name="lingo_export_failed">Не удалось отправить слова, они остались в очереди</string>
     <string name="lingo_pref_clear_cache_title">Очистить кэш переводов</string>
     <string name="lingo_pref_clear_cache_summary">Сохранённых переводов: %1$d. Повторные слова показываются отсюда мгновенно</string>
     <string name="lingo_clear_cache_message">Переводы будут снова загружаться из интернета. Сохранённые слова не пострадают.</string>
@@ -59,4 +59,26 @@
     <string name="lingo_pref_native_transcription_summary">Писать произношение буквами вашего языка, где это возможно, например hello [хэло́у]</string>
     <string name="lingo_pref_anki_audio_title">Произношение на карточках</string>
     <string name="lingo_pref_anki_audio_summary">При сохранении прикреплять записи слова (американскую и британскую с WooordHunt для английских слов, иначе голос Google)</string>
+
+    <string name="lingo_pref_category_cards">Telegram</string>
+    <string name="lingo_cards_connect_title">Подключить Telegram</string>
+    <string name="lingo_pref_cards_not_connected">Сохранённые слова будут попадать и к вашему боту в Telegram. Нужен свой сервер Curl Cards</string>
+    <string name="lingo_pref_cards_connected">Подключено к @%1$s</string>
+    <string name="lingo_pref_cards_waiting">Слов ждёт отправки: %1$d</string>
+    <string name="lingo_pref_cards_offline">Сервер сейчас недоступен</string>
+    <string name="lingo_pref_cards_refused">Доступ отозван: отключите и подключите снова</string>
+    <string name="lingo_pref_cards_url_title">Адрес сервера</string>
+    <string name="lingo_pref_cards_url_empty">Не указан</string>
+    <string name="lingo_cards_bad_url">Сначала укажите адрес сервера (https)</string>
+    <string name="lingo_cards_connecting">Подключение к серверу…</string>
+    <string name="lingo_cards_unreachable">Не удалось связаться с сервером (%1$s). Проверьте адрес и попробуйте снова.</string>
+    <string name="lingo_cards_send_code">Отправьте этот код боту @%1$s в Telegram:</string>
+    <string name="lingo_cards_open_telegram">Открыть Telegram</string>
+    <string name="lingo_cards_code_expired">Код больше не действует. Закройте окно и попробуйте снова.</string>
+    <string name="lingo_cards_connected">Telegram подключён</string>
+    <string name="lingo_cards_disconnect_title">Отключить Telegram?</string>
+    <string name="lingo_cards_disconnect_message">Новые слова больше не будут попадать в Telegram. Уже добавленные останутся.</string>
+    <string name="lingo_cards_disconnect_confirm">Отключить</string>
+    <string name="lingo_saved_word_in_telegram">В Telegram</string>
+    <string name="lingo_database_error">Ошибка: %1$s</string>
 </resources>

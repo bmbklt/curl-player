@@ -1,5 +1,6 @@
 package app.mpvnova.player.lingo.store
 
+import app.mpvnova.player.lingo.anki.Destination
 import app.mpvnova.player.lingo.translate.LookupResult
 import app.mpvnova.player.lingo.translate.LookupState
 import app.mpvnova.player.lingo.translate.Sense
@@ -26,11 +27,23 @@ data class SavedTerm(
     val createdAt: Long,
     /** Set once the card is in Anki; null means the export is still pending. */
     val ankiNoteId: Long? = null,
+    /**
+     * Id of the card in Curl Cards. Null: still to be sent. [NOT_QUEUED]: saved before Curl Cards
+     * existed, so it is only sent if the viewer saves the word again.
+     */
+    val cardsId: Long? = null,
 ) {
+    fun isIn(destination: Destination): Boolean = when (destination) {
+        Destination.ANKI -> ankiNoteId != null
+        Destination.CARDS -> cardsId != null && cardsId != NOT_QUEUED
+    }
+
     /** Saved terms are unique per language pair and [key]. */
     val key: String get() = keyOf(term)
 
     companion object {
+        const val NOT_QUEUED = 0L
+
         fun keyOf(term: String): String = term.trim().lowercase(Locale.ROOT)
 
         /**

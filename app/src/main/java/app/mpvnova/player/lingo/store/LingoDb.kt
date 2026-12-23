@@ -6,6 +6,7 @@ import android.database.Cursor
 import android.database.DatabaseUtils
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import app.mpvnova.player.lingo.anki.Destination
 import app.mpvnova.player.lingo.translate.LookupCache
 import app.mpvnova.player.lingo.translate.sensesFromJson
 import app.mpvnova.player.lingo.translate.sensesToJson
@@ -13,7 +14,7 @@ import org.json.JSONArray
 
 /**
  * The fork's own database (lingo.db), separate from anything upstream stores.
- * v1: lookup cache. v2: saved terms.
+ * v1: lookup cache. v2: saved terms. v3: saved terms go to Curl Cards too.
  */
 class LingoDb(context: Context) :
     SQLiteOpenHelper(context.applicationContext, NAME, null, VERSION),
@@ -26,7 +27,12 @@ class LingoDb(context: Context) :
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        if (oldVersion < VERSION_SAVED_TERMS) db.execSQL(CREATE_SAVED_TERM)
+        if (oldVersion < VERSION_SAVED_TERMS) {
+            db.execSQL(CREATE_SAVED_TERM)
+        } else if (oldVersion < VERSION_CARDS) {
+            db.execSQL("ALTER TABLE saved_term ADD COLUMN cards_id INTEGER")
+            db.execSQL("UPDATE saved_term SET cards_id = ${SavedTerm.NOT_QUEUED}")
+        }
     }
 
     override fun get(key: String): String? =
@@ -68,13 +74,13 @@ class LingoDb(context: Context) :
         return writableDatabase.insertOrThrow(SAVED, null, values)
     }
 
-    override fun markExported(id: Long, ankiNoteId: Long) {
-        val values = ContentValues().apply { put("anki_note_id", ankiNoteId) }
+    override fun markExported(id: Long, destination: Destination, remoteId: Long) {
+        val values = ContentValues().apply { put(column(destination), remoteId) }
         writableDatabase.update(SAVED, values, "id = ?", arrayOf(id.toString()))
     }
 
-    override fun pendingExport(): List<SavedTerm> =
-        readableDatabase.query(SAVED, null, "anki_note_id IS NULL", null, null, null, "created_at")
+    override fun pendingExport(destination: Destination): List<SavedTerm> =
+        readableDatabase.query(SAVED, null, "${column(destination)} IS NULL", null, null, null, "created_at")
             .use { cursor -> buildList { while (cursor.moveToNext()) add(cursor.toSavedTerm()) } }
 
     /** Saved terms, newest first. */
@@ -88,12 +94,18 @@ class LingoDb(context: Context) :
 
     fun countSaved(): Long = DatabaseUtils.queryNumEntries(readableDatabase, SAVED)
 
-    fun countPending(): Long = DatabaseUtils.queryNumEntries(readableDatabase, SAVED, "anki_note_id IS NULL")
+    fun countPending(destination: Destination): Long =
+        DatabaseUtils.queryNumEntries(readableDatabase, SAVED, "${column(destination)} IS NULL")
 
     fun countCached(): Long = DatabaseUtils.queryNumEntries(readableDatabase, "lookup_cache")
 
     fun clearCache() {
         writableDatabase.delete("lookup_cache", null, null)
+    }
+
+    private fun column(destination: Destination): String = when (destination) {
+        Destination.ANKI -> "anki_note_id"
+        Destination.CARDS -> "cards_id"
     }
 
     private fun Cursor.toSavedTerm() = SavedTerm(
@@ -112,6 +124,7 @@ class LingoDb(context: Context) :
         mediaPositionMs = long("media_pos_ms"),
         createdAt = long("created_at")!!,
         ankiNoteId = long("anki_note_id"),
+        cardsId = long("cards_id"),
     )
 
     private fun Cursor.string(column: String): String? =
@@ -123,7 +136,8 @@ class LingoDb(context: Context) :
     private companion object {
         const val NAME = "lingo.db"
         const val VERSION_SAVED_TERMS = 2
-        const val VERSION = VERSION_SAVED_TERMS
+        const val VERSION_CARDS = 3
+        const val VERSION = VERSION_CARDS
         const val SAVED = "saved_term"
 
         const val CREATE_LOOKUP_CACHE =
@@ -147,6 +161,7 @@ class LingoDb(context: Context) :
                 media_pos_ms INTEGER,
                 created_at INTEGER NOT NULL,
                 anki_note_id INTEGER,
+                cards_id INTEGER,
                 UNIQUE (source_lang, target_lang, term_key)
             )"""
     }

@@ -65,6 +65,10 @@ lingo/
     AnkiInstallPrompt.kt    AnkiDroid missing: dialog with "Open Google Play" (GitHub APK link on TV, where Play
                             usually lacks it) or "Don't add words to Anki"; from Save (once per playback), the
                             player button and the settings actions
+  cards/                    second destination: Curl Cards, the server behind the Telegram bot (cards/ in the repo root)
+    CurlCardsApi.kt         player API client; anything that isn't Curl Cards' own JSON answer counts as offline
+    CurlCardsExporter.kt    SavedTerm → card JSON + the same recordings AnkiDroid gets
+    CurlCardsAccount.kt     server + device token; CurlCardsPairingDialog.kt shows the code for the bot
   SaveFlow.kt               save on a background thread, status in the panel, permission request,
                             retry of pending words whenever the player resumes
   PlayerTouch.kt            phones/tablets (upstream has no touch in the player): tap on the lower 40% (subtitles)
@@ -119,6 +123,7 @@ Rules that keep the multi-language path open:
 | 5c | Phone/tablet polish | Centre play/pause button, double-tap previous/next line (replay the current line when well into it, 10 s seeks without subtitles), names for subtitles from other apps, launch debug log. Tested in the emulator; subtitle names confirmed on the tablet. Series from other apps: subtitles arrive per episode in its playlist, now picked up. Pronunciation button (touch) | ~3M |
 | 5d | Pronunciation and richer cards | Speaker button in the translation panel (touch); series from other apps get their per-episode subtitles; Russian-letter transcription; cards with WooordHunt US + UK audio (Google voice fallback) and a Transcription field; deck «Колодочка»; show and episode tags; app renamed "Curl Player" with a "Курл плеер" icon. All confirmed on the tablet | ~3M |
 | 6 | (later) official Google / DeepL / offline Wiktionary providers, more languages, reverse direction | Configure and go | ~1M each |
+| 7 | Curl Cards: private Telegram Mini App + bot on a private server for reviewing saved words; AnkiDroid stays as the local copy | Phase 1 built (server, bot, second destination in the player), see cards/PLAN.md | ~10–13M |
 
 ## Known risks
 

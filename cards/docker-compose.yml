@@ -1,0 +1,47 @@
+# Curl Cards behind an existing Traefik (external network "webproxy").
+# Values come from .env next to this file; see .env.example.
+name: curl-cards
+
+services:
+  curl-cards:
+    build: .
+    image: curl-cards:local
+    container_name: curl-cards
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./data:/data
+    networks:
+      - webproxy
+    mem_limit: 160m
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "1m"
+        max-file: "3"
+    labels:
+      # deploy.sh turns the route off while the address has no DNS record, so Traefik
+      # doesn't ask Let's Encrypt for a certificate it can't get.
+      - "traefik.enable=${CARDS_ROUTED:-true}"
+      - "traefik.docker.network=webproxy"
+      - "traefik.http.routers.curl-cards.rule=Host(`${CARDS_HOST:?set CARDS_HOST in .env}`)"
+      - "traefik.http.routers.curl-cards.entrypoints=https"
+      - "traefik.http.routers.curl-cards.tls=true"
+      - "traefik.http.routers.curl-cards.tls.certresolver=letsEncrypt"
+      - "traefik.http.services.curl-cards.loadbalancer.server.port=8080"
+      # No extra login page here: the app checks device tokens and Telegram's signature itself.
+      - "traefik.http.routers.curl-cards.middlewares=curl-cards-limit"
+      - "traefik.http.middlewares.curl-cards-limit.ratelimit.average=300"
+      - "traefik.http.middlewares.curl-cards-limit.ratelimit.period=1m"
+      - "traefik.http.middlewares.curl-cards-limit.ratelimit.burst=60"
+
+networks:
+  webproxy:
+    external: true

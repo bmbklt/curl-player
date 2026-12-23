@@ -2,6 +2,12 @@
 // Kept in a separate file so rebasing onto upstream mpvNova only touches the
 // single `apply from` line at the end of build.gradle.
 
+// Private settings of this checkout (local.properties is git-ignored).
+def lingoLocal = new Properties()
+rootProject.file('local.properties').with { file ->
+    if (file.exists()) file.withInputStream { lingoLocal.load(it) }
+}
+
 android {
     defaultConfig {
         // Own app ID so the fork installs next to upstream mpvNova.
@@ -10,6 +16,8 @@ android {
         // Upstream's in-app updater would offer upstream mpvNova builds: off in the fork
         // (guard at the top of AppUpdateManager.checkForUpdates).
         buildConfigField 'boolean', 'UPSTREAM_UPDATES', 'false'
+        // Default Curl Cards server, e.g. lingo.cardsUrl=https://cards.example.org
+        buildConfigField 'String', 'CARDS_URL', "\"${lingoLocal.getProperty('lingo.cardsUrl', '')}\""
     }
 
     // Curl Player launcher icon ("Курл плеер"), overriding upstream's mpv icon in every

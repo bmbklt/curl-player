@@ -23,9 +23,11 @@ import java.io.File
  */
 class AnkiDroidExporter(context: Context, private val settings: LingoSettings) : CardExporter {
 
+    override val destination = Destination.ANKI
+
     private val appContext = context.applicationContext
     private val resolver: ContentResolver = appContext.contentResolver
-    private val audio = PronunciationAudio(File(appContext.cacheDir, "lingo_audio"))
+    private val audio = PronunciationAudio.cached(appContext)
 
     fun isInstalled(): Boolean = isInstalled(appContext)
 

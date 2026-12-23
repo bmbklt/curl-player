@@ -1,5 +1,6 @@
 package app.mpvnova.player.lingo.anki
 
+import android.content.Context
 import android.net.Uri
 import android.util.Log
 import java.io.File
@@ -58,6 +59,9 @@ class PronunciationAudio(private val directory: File) {
     }.onFailure { if (it is IOException) Log.w(TAG, "audio download failed: ${it.message}") }.getOrNull()
 
     companion object {
+        /** Recordings kept in the app's cache, shared by every card destination. */
+        fun cached(context: Context) = PronunciationAudio(File(context.cacheDir, "lingo_audio"))
+
         private const val TAG = "Lingo"
         private const val USER_AGENT = "Mozilla/5.0"
         private const val TIMEOUT_MS = 8_000
