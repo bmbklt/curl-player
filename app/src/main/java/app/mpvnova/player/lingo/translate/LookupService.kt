@@ -153,12 +153,7 @@ class LookupService(
             val key = "dict2|${dictionary.id}|${pair.key}|${term.trim()}"
             val cached = cache?.get(key)?.let { runCatching { DictionaryEntry.fromJson(it) }.getOrNull() }
             if (cached != null) return cached
-            val entry = try {
-                dictionary.lookup(term, pair)
-            } catch (e: TranslationUnavailableException) {
-                onProviderError(dictionary.id, e)
-                null
-            }
+            val entry = attempt(dictionary.id) { dictionary.lookup(term, pair) }
             if (entry != null) cache?.put(key, entry.toJson())
             return entry
         }
@@ -169,16 +164,26 @@ class LookupService(
         private fun translateWith(translator: Translator, text: String, pair: LanguagePair): String? {
             val key = cacheKey("tr", translator.id, pair, text)
             cache?.get(key)?.let { return it }
-            val translated = try {
-                translator.translate(text, pair)
-            } catch (e: TranslationUnavailableException) {
-                onProviderError(translator.id, e)
-                null
-            }
+            val translated = attempt(translator.id) { translator.translate(text, pair) }
             // Offline results are cheap to redo and may be worse: only cache online ones.
             if (translated != null && !translator.offline) cache?.put(key, translated)
             return translated
         }
+    }
+
+    /**
+     * Runs one provider. Whatever goes wrong inside it, the lookup moves on to the next one:
+     * an exception that escaped here would end the worker thread and with it the player.
+     */
+    @Suppress("TooGenericExceptionCaught")
+    private fun <T : Any> attempt(providerId: String, call: () -> T?): T? = try {
+        call()
+    } catch (e: TranslationUnavailableException) {
+        onProviderError(providerId, e)
+        null
+    } catch (e: RuntimeException) {
+        onProviderError(providerId, TranslationUnavailableException("$e", e))
+        null
     }
 
     private fun formsFor(entry: DictionaryEntry, pair: LanguagePair): List<String>? {

@@ -141,4 +141,17 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
+        android:title="@string/lingo_pref_category_video">
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            app:iconSpaceReserved="false"
+            android:key="direct_video"
+            android:title="@string/lingo_pref_direct_video_title"
+            android:summary="@string/lingo_pref_direct_video_summary" />
+
+    </PreferenceCategory>
+
 </PreferenceScreen>

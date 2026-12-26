@@ -40,3 +40,10 @@
 -dontwarn javax.security.auth.kerberos.**
 -dontwarn org.ietf.jgss.**
 -dontwarn com.jcraft.jzlib.**
+
+# ML Kit (Lingo's offline translation) creates its registrars by class name with their empty
+# constructor. The library's own rule keeps only the classes, and R8 full mode then drops the
+# constructors: MlKitContext finds no components and the first offline lookup crashes.
+-keep class * implements com.google.firebase.components.ComponentRegistrar {
+    public <init>();
+}

@@ -83,4 +83,9 @@
     <string name="lingo_cards_disconnect_confirm">Disconnect</string>
     <string name="lingo_saved_word_in_telegram">In Telegram</string>
     <string name="lingo_database_error">Error: %1$s</string>
+
+    <string name="lingo_pref_category_video">Video</string>
+    <string name="lingo_pref_direct_video_title">Smooth 4K on older TV boxes</string>
+    <string name="lingo_pref_direct_video_summary">If the graphics chip is too slow for 4K, show the video without it. The TV also switches to the film\'s frame rate and may go black for a moment. Subtitles are plain text, and video filters don\'t apply. Works from the next video</string>
+    <string name="lingo_direct_video_picture_subtitles">Picture subtitles can\'t be shown with smooth 4K. Choose a text track, or turn it off in Settings → Language learning</string>
 </resources>

@@ -3,12 +3,13 @@ package app.mpvnova.player
 import android.content.SharedPreferences
 import android.util.Log
 import androidx.preference.PreferenceManager.getDefaultSharedPreferences
+import app.mpvnova.player.lingo.subtitle.forcedLast
 import java.lang.IllegalArgumentException
 
 internal fun MPVActivity.availableSecondarySubTracks(): List<MPVView.Track> {
     val subs = player.tracks["sub"] ?: return emptyList()
     val primarySid = psc.sid
-    return subs.filter { it.mpvId >= 1 && it.mpvId != primarySid }
+    return subs.filter { it.mpvId >= 1 && it.mpvId != primarySid }.forcedLast(player.trackSnapshot)
 }
 
 internal fun MPVActivity.saveUserTrackPick(type: String, mpvId: Int) {

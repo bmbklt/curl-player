@@ -56,6 +56,22 @@ class LookupServiceTest {
 
     private fun word(text: String, line: String = "Don't $text it now.") = LookupRequest(text, false, line, pair)
 
+    /** A broken provider (e.g. ML Kit without its components) must not end the worker thread. */
+    @Test
+    fun crashInsideAProviderCountsAsUnavailable() {
+        val broken = object : Translator {
+            override val id = "broken"
+            override val offline = true
+            override fun translate(text: String, pair: LanguagePair): String = throw NullPointerException("no component")
+        }
+        val errors = ArrayList<String>()
+        val service = LookupService(emptyList(), listOf(broken), null, direct, direct, { id, _ -> errors += id })
+        val last = run(service, word("blew")).last()
+        assertEquals(LookupState.FAILED, last.entryState)
+        assertEquals(LookupState.FAILED, last.lineState)
+        assertEquals(listOf("broken", "broken"), errors)
+    }
+
     @Test
     fun wordUsesDictionaryWithFormsAndLineUsesFirstTranslator() {
         val google = FakeTranslator("google", offline = false, prefix = "G")

@@ -183,3 +183,16 @@ Put `storeFile`, `storePassword`, `keyAlias` and `keyPassword` in `keystore.prop
 `app/build/outputs/curl-release/`. A local build includes `lingo.cardsUrl` from `local.properties`, so don't publish it.
 
 Releases install as **app.mpvnova.lingo** and debug builds as **app.mpvnova.lingo.debug**: two apps that share nothing.
+
+### In place of upstream mpvNova
+
+Some apps only offer mpvNova, by its app ID, as an external player. `-PasMpvNova` builds a release under that ID
+(**app.mpvnova.player**), signed with this machine's debug key:
+
+```sh
+sh ./gradlew -PasMpvNova :app:assembleDefaultRelease --console=plain -q
+```
+
+Android refuses to install it over upstream mpvNova (another key): uninstall that first, which deletes its settings and
+history. This build doesn't update itself; install the next one over it from the same machine. It is for your own
+devices only: don't publish it.

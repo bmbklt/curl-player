@@ -31,6 +31,9 @@ class LingoSettings(context: Context) {
     /** Use ML Kit (models downloaded per language) when online translation fails. */
     val offlineFallback: Boolean get() = prefs.getBoolean(KEY_OFFLINE_FALLBACK, true)
 
+    /** Play 4K without the GPU where the GPU is too slow for it (see DirectVideo). */
+    val directVideo: Boolean get() = prefs.getBoolean(KEY_DIRECT_VIDEO, true)
+
     /** Add saved words to AnkiDroid. Off: words stay on the device and are sent once it's on again. */
     val ankiEnabled: Boolean get() = prefs.getBoolean(KEY_ANKI_ENABLED, true)
 
@@ -66,6 +69,7 @@ class LingoSettings(context: Context) {
         const val KEY_TRANSLATE_LINE = "translate_line"
         const val KEY_NATIVE_TRANSCRIPTION = "native_transcription"
         const val KEY_OFFLINE_FALLBACK = "offline_fallback"
+        const val KEY_DIRECT_VIDEO = "direct_video"
         const val KEY_ANKI_ENABLED = "anki_enabled"
         const val KEY_ANKI_BUTTON = "anki_button"
         const val KEY_ANKI_AUDIO = "anki_audio"

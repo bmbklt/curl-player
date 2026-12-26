@@ -27,6 +27,7 @@ import app.mpvnova.player.lingo.translate.LookupService
 import app.mpvnova.player.lingo.translate.providers.GoogleWebTranslator
 import app.mpvnova.player.lingo.translate.providers.MlKitTranslator
 import app.mpvnova.player.lingo.ui.WordSelection
+import app.mpvnova.player.lingo.video.DirectVideo
 import app.mpvnova.player.mpvSetPropertyAsync
 import app.mpvnova.player.removeMpvObserver
 import java.util.concurrent.ExecutorService
@@ -89,6 +90,13 @@ internal class LingoController(private val activity: MPVActivity) {
         currentLine = { subtitles.snapshot.primary },
     )
 
+    /** 4K without the GPU on old TV boxes. */
+    private val directVideo = DirectVideo(
+        activity,
+        enabled = { settings.directVideo },
+        currentSubtitles = { subtitles.snapshot },
+    )
+
     private val playerEvents = object : MpvEventObserver {
         override fun eventProperty(property: String) = Unit
         override fun eventProperty(property: String, value: Long) = Unit
@@ -125,6 +133,7 @@ internal class LingoController(private val activity: MPVActivity) {
         subtitles.attach()
         wordMode.attach()
         playerTouch.attach()
+        directVideo.attach()
         addMpvObserver(playerEvents)
         activity.lifecycle.addObserver(lifecycleObserver)
     }
@@ -135,6 +144,7 @@ internal class LingoController(private val activity: MPVActivity) {
         initialized = false
         cancelLookup()
         playerTouch.detach()
+        directVideo.detach()
         worker.shutdownNow()
         if (activity.isFinishing) saveFlow.syncIfWanted()
         saveFlow.onDestroy { if (dbLazy.isInitialized()) db.close() }
@@ -198,6 +208,7 @@ internal class LingoController(private val activity: MPVActivity) {
     }
 
     private fun onSubtitleChanged(old: SubtitleSnapshot, new: SubtitleSnapshot) {
+        directVideo.onSubtitlesChanged()
         if (!BuildConfig.DEBUG) return
         logIfChanged("primary", old.primary, new.primary)
         logIfChanged("secondary", old.secondary, new.secondary)

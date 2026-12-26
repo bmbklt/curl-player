@@ -9,14 +9,18 @@ rootProject.file('local.properties').with { file ->
 }
 
 // Curl Player's own version. A release is the git tag "v" + this number; the updater compares the two.
-def curlVersion = '0.1.0'
+def curlVersion = '0.1.1'
 def (curlMajor, curlMinor, curlPatch) = curlVersion.tokenize('.')*.toInteger()
+
+// -PasMpvNova: a private build under upstream's app ID, for apps that only offer mpvNova as an
+// external player. It replaces upstream mpvNova on the device; don't publish it.
+def asMpvNova = project.hasProperty('asMpvNova')
 
 android {
     defaultConfig {
         // Own app ID so the fork installs next to upstream mpvNova.
         // Upstream's debug build type appends '.debug' -> app.mpvnova.lingo.debug
-        applicationId = 'app.mpvnova.lingo'
+        applicationId = asMpvNova ? 'app.mpvnova.player' : 'app.mpvnova.lingo'
         versionName = curlVersion
         // Must grow with every release, or Android refuses the update: 1.2.3 -> 10203.
         versionCode = curlMajor * 10000 + curlMinor * 100 + curlPatch
@@ -31,6 +35,13 @@ android {
         debug {
             // Another app ID and key than the releases: an update would install a second app.
             buildConfigField 'boolean', 'SELF_UPDATE', 'false'
+        }
+        if (asMpvNova) {
+            release {
+                // Releases have another app ID (see above), and their key is only on GitHub.
+                buildConfigField 'boolean', 'SELF_UPDATE', 'false'
+                signingConfig = signingConfigs.debug
+            }
         }
     }
 
