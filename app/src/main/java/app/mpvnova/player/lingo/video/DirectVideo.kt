@@ -39,7 +39,6 @@ import app.mpvnova.player.showToast
  * manage about 6 frames per second of 4K that way, while their decoder and display hardware
  * play it easily. [DirectVideoPolicy] decides per file. In this mode mpv can't draw anything
  * itself, so the app does the subtitles ([DirectSubtitles]) and the aspect ratio (surface size).
- * The TV also follows the film's frame rate ([RefreshRate]).
  *
  * Picking a decoder by hand always wins, and a file the decoder refuses goes back to mpv's
  * renderer. mpv events arrive on its event thread; views are only touched on the UI thread.
@@ -57,7 +56,6 @@ internal class DirectVideo(
     private var reportedTrack: String? = null
 
     private val subtitles by lazy { DirectSubtitles(activity) }
-    private val refreshRate = RefreshRate(activity)
     private var previousBackground: Drawable? = null
     private val refit = View.OnLayoutChangeListener { _, l, t, r, b, oldL, oldT, oldR, oldB ->
         if (r - l != oldR - oldL || b - t != oldB - oldT) activity.binding.player.post { fitSurface() }
@@ -78,9 +76,7 @@ internal class DirectVideo(
     override fun event(eventId: Int) {
         when (eventId) {
             MpvEvent.MPV_EVENT_START_FILE -> if (active) leave(restoreDecoder = true)
-            MpvEvent.MPV_EVENT_FILE_LOADED -> if (!active) {
-                if (isWanted()) enter() else activity.runOnUiThread { refreshRate.reset() }
-            }
+            MpvEvent.MPV_EVENT_FILE_LOADED -> if (!active && isWanted()) enter()
             MpvEvent.MPV_EVENT_PLAYBACK_RESTART -> if (active) checkDecoder()
         }
     }
@@ -102,10 +98,7 @@ internal class DirectVideo(
         if (!active) return
         when (property) {
             // Another decoder was picked in the player. ("null" only means the surface is gone.)
-            "current-vo" -> if (value.startsWith("gpu")) {
-                leave(restoreDecoder = false)
-                activity.runOnUiThread { refreshRate.reset() }
-            }
+            "current-vo" -> if (value.startsWith("gpu")) leave(restoreDecoder = false)
             "sid" -> reportPictureSubtitles()
         }
     }
@@ -147,7 +140,6 @@ internal class DirectVideo(
         Log.i(TAG, "direct video on")
         active = true
         reportedTrack = null
-        val fps = mpvGetPropertyDouble("container-fps")
         setRuntimeOption("hwdec", MPV_VIEW_HWDEC_MEDIACODEC)
         activity.player.setRuntimeVo(VO_DIRECT)
         activity.runOnUiThread {
@@ -159,7 +151,6 @@ internal class DirectVideo(
             container.addOnLayoutChangeListener(refit)
             subtitles.attach(activity.binding.player)
             fitSurface()
-            if (fps != null) refreshRate.match(fps)
         }
         onSubtitlesChanged()
         reportPictureSubtitles()
@@ -189,7 +180,6 @@ internal class DirectVideo(
         if (decoder == MPV_VIEW_HWDEC_MEDIACODEC) return
         Log.w(TAG, "direct video: decoder is $decoder, going back to the GPU")
         leave(restoreDecoder = true)
-        activity.runOnUiThread { refreshRate.reset() }
         // mpv drops the video track when its output can't take the frames.
         if (mpvGetPropertyString("vid") == "no") mpvSetPropertyString("vid", "auto")
     }

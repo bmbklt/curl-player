@@ -86,6 +86,8 @@
 
     <string name="lingo_pref_category_video">Video</string>
     <string name="lingo_pref_direct_video_title">Smooth 4K on older TV boxes</string>
-    <string name="lingo_pref_direct_video_summary">If the graphics chip is too slow for 4K, show the video without it. The TV also switches to the film\'s frame rate and may go black for a moment. Subtitles are plain text, and video filters don\'t apply. Works from the next video</string>
+    <string name="lingo_pref_direct_video_summary">If the graphics chip is too slow for 4K, show the video without it. Subtitles are plain text, and video filters don\'t apply. Works from the next video</string>
+    <string name="lingo_pref_match_frame_rate_title">Match the TV to the video\'s frame rate</string>
+    <string name="lingo_pref_match_frame_rate_summary">Smoother camera moves on a TV. The screen may go black for a moment when a video starts. Works from the next video</string>
     <string name="lingo_direct_video_picture_subtitles">Picture subtitles can\'t be shown with smooth 4K. Choose a text track, or turn it off in Settings → Language learning</string>
 </resources>

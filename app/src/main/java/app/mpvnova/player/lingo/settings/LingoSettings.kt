@@ -34,6 +34,9 @@ class LingoSettings(context: Context) {
     /** Play 4K without the GPU where the GPU is too slow for it (see DirectVideo). */
     val directVideo: Boolean get() = prefs.getBoolean(KEY_DIRECT_VIDEO, true)
 
+    /** Switch the TV to the frame rate of the video (see RefreshRate). */
+    val matchFrameRate: Boolean get() = prefs.getBoolean(KEY_MATCH_FRAME_RATE, true)
+
     /** Add saved words to AnkiDroid. Off: words stay on the device and are sent once it's on again. */
     val ankiEnabled: Boolean get() = prefs.getBoolean(KEY_ANKI_ENABLED, true)
 
@@ -70,6 +73,7 @@ class LingoSettings(context: Context) {
         const val KEY_NATIVE_TRANSCRIPTION = "native_transcription"
         const val KEY_OFFLINE_FALLBACK = "offline_fallback"
         const val KEY_DIRECT_VIDEO = "direct_video"
+        const val KEY_MATCH_FRAME_RATE = "match_frame_rate"
         const val KEY_ANKI_ENABLED = "anki_enabled"
         const val KEY_ANKI_BUTTON = "anki_button"
         const val KEY_ANKI_AUDIO = "anki_audio"

@@ -84,6 +84,8 @@
 
     <string name="lingo_pref_category_video">Видео</string>
     <string name="lingo_pref_direct_video_title">Плавное 4K на старых приставках</string>
-    <string name="lingo_pref_direct_video_summary">Если графический чип не успевает за 4K, показывать видео без него. Телевизор переключается на частоту кадров фильма и может на секунду погаснуть. Субтитры — простым текстом, видеофильтры не действуют. Применяется со следующего видео</string>
+    <string name="lingo_pref_direct_video_summary">Если графический чип не успевает за 4K, показывать видео без него. Субтитры — простым текстом, видеофильтры не действуют. Применяется со следующего видео</string>
+    <string name="lingo_pref_match_frame_rate_title">Частота телевизора как у видео</string>
+    <string name="lingo_pref_match_frame_rate_summary">Плавное движение камеры на телевизоре. В начале видео экран может на секунду погаснуть. Применяется со следующего видео</string>
     <string name="lingo_direct_video_picture_subtitles">Субтитры-картинки не видны в режиме плавного 4K. Выберите текстовую дорожку или выключите режим: Настройки → Изучение языка</string>
 </resources>
