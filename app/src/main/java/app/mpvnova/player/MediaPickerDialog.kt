@@ -487,6 +487,8 @@ internal class MediaPickerDialog {
         val oldCount = items.size
         items = newItems
         binding.list.adapter?.notifyRangeRefresh(oldCount, items.size)
+        // The second subtitle's row depends on the tracks: a downloaded one arrives while this is open.
+        refreshSubFilterStates()
     }
 
     class Adapter(private val parent: MediaPickerDialog) :

@@ -95,6 +95,12 @@ lingo/
     CastApproval.kt         TV: asks once per phone ("Allow"), then remembers a hash of its token (CastPairings.kt)
     CastPlayback.kt         TV: wakes the screen, closes a film still playing (libmpv is one per process), plays
     CastDialog.kt           phone: list of TVs; button LINGO_CAST in the player bar, hidden on TVs
+    CastRelay(Service).kt   phone: passes streams from an app's own 127.0.0.1 server (LampaX, TorrServer) on to
+                            the TV; only that TV may connect, only GET; ends after 30 min without requests
+  torrent/                  magnet links from other apps, played through the TorrServe app's server (127.0.0.1:8090)
+    TorrentActivity.kt      progress panel; starts TorrServe if needed, opens the player, answers the calling app
+    TorrentChoice.kt        which file is the wanted episode (DDD extras, S01E02 marks, plain numbers), else asks
+    TorrServer.kt           HTTP client
   PlaybackDebugLog.kt       debug builds: logs the launching intent and mpv's subtitle tracks (tag LingoLaunch)
   subtitle/ExternalSubtitleLabel.kt
                             title + language for subtitles other apps pass ("subs" / "subs.name"); hook in
@@ -132,7 +138,7 @@ Rules that keep the multi-language path open:
 | 5b | Phones and tablets | Done (tested in the Pixel 2 emulator, Android 12): one tap on the subtitles pauses and shows the line translation, tap a word / drag over words to look up, Save button, tap the video to resume, Back closes (also via the back dispatcher for Android 16 gesture Back); taps elsewhere toggle the player controls (upstream has no touch support in the player); AnkiDroid install prompt (also on TV). A capitalised word at the start of a sentence is looked up in lowercase first (back to the capitalised form if that finds nothing, so names still work); when the dictionary's meanings miss the plain translation, it is shown above them ("are" → являются, noun ар). Known: the system nav bar can stay visible after a dialog on phones | ~2M |
 | 5c | Phone/tablet polish | Centre play/pause button, double-tap previous/next line (replay the current line when well into it, 10 s seeks without subtitles), names for subtitles from other apps, launch debug log. Tested in the emulator; subtitle names confirmed on the tablet. Series from other apps: subtitles arrive per episode in its playlist, now picked up. Pronunciation button (touch) | ~3M |
 | 5d | Pronunciation and richer cards | Speaker button in the translation panel (touch); series from other apps get their per-episode subtitles; Russian-letter transcription; cards with WooordHunt US + UK audio (Google voice fallback) and a Transcription field; deck «Колодочка»; show and episode tags; app renamed "Curl Player" with a "Курл плеер" icon. All confirmed on the tablet | ~3M |
-| 5e | Play on TV | Built and tested between two emulators (Android 12 phone, Android 9 as the TV): first-time question, known phone, film already playing, screen off, reboot, settings. Still to do on the real TV with a real phone. Not covered: files on the phone and network shares (the phone would have to serve them) | |
+| 5e | Play on TV | Built and tested between two emulators (Android 12 phone, Android 9 as the TV): first-time question, known phone, film already playing, screen off, reboot, settings. Works from a real phone to the Mi Box with HDRezka. Streams from a server on the phone itself (LampaX) go through CastRelay: tested in the emulator, still to do with LampaX on the real phone. Not covered: files on the phone and network shares | |
 | 6 | (later) official Google / DeepL / offline Wiktionary providers, more languages, reverse direction | Configure and go | ~1M each |
 | 7 | Curl Cards: private Telegram Mini App + bot on a private server for reviewing saved words; AnkiDroid stays as the local copy | Phase 1 built (server, bot, second destination in the player); phase 2 done, confirmed in Telegram (Mini App: review with FSRS, three styles, Wooordhunt view), see cards/PLAN.md | ~10–13M |
 

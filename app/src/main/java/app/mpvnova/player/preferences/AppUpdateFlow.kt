@@ -43,7 +43,8 @@ internal fun AppUpdateManager.downloadUpdate(release: ReleaseInfo) {
         message = activity.getString(R.string.update_downloading, release.assetName),
         operation = {
             cleanupUpdateCache()
-            downloadApk(release)
+            shownDownloadPercent = -1
+            downloadApk(release, ::showDownloadProgress)
         },
         onDiscard = ::releaseDownloadedApk,
     ) { result ->

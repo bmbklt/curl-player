@@ -48,6 +48,10 @@ internal data class CastStream(
 
 internal object CastLinks {
     private const val MAX_LENGTH = 8_192
+    private const val MAX_PORT = 65_535
+
+    /** Names of "this device" that players' own servers use. */
+    val LOOPBACK = listOf("127.0.0.1", "localhost", "::1")
     private val SCHEMES = setOf("http", "https", "rtmp", "rtmps", "rtsp", "mms", "ftp")
 
     /** Network links only: a phone must not make the TV open the TV's own files. */
@@ -56,10 +60,19 @@ internal object CastLinks {
         return clean && "://" in url && url.substringBefore("://").lowercase() in SCHEMES && host(url).isNotEmpty()
     }
 
-    /** Whether another device can open [url] too: not a file here, and not this device's own proxy. */
-    fun canSend(url: String): Boolean = canOpen(url) && host(url).let { host ->
-        host != "localhost" && !host.startsWith("127.") && host != "::1" && host != "0.0.0.0"
+    /** Whether [url] can play on another device: opened there directly, or through [CastRelay]. */
+    fun canSend(url: String): Boolean = canOpen(url) && (!isLocal(host(url)) || localServer(url) != null)
+
+    /** The server on this very device that [url] points to, or null if other devices can open it too. */
+    fun localServer(url: String): LocalServer? {
+        val address = url.substringAfter("://").substringBefore('/').substringBefore('?')
+        val host = host(url)
+        if (!url.startsWith("http://", ignoreCase = true) || '@' in address || !isLocal(host)) return null
+        val port = address.substringAfterLast(']').substringAfter(':', "").ifEmpty { "80" }.toIntOrNull()
+        return port?.takeIf { it in 1..MAX_PORT }?.let { LocalServer(if (host == "0.0.0.0") "127.0.0.1" else host, it) }
     }
+
+    private fun isLocal(host: String) = host in LOOPBACK || host.startsWith("127.") || host == "0.0.0.0"
 
     private fun host(url: String): String {
         val address = url.substringAfter("://").substringBefore('/').substringBefore('?').substringAfterLast('@')

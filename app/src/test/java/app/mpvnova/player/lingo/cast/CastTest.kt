@@ -82,20 +82,21 @@ class CastTest {
     }
 
     @Test
-    fun sendsOnlyLinksTheTvCanReach() {
+    fun sendsOnlyLinksTheTvCanPlay() {
         assertTrue(CastLinks.canSend("https://user:pw@example.org:8443/a.m3u8"))
         assertTrue(CastLinks.canSend("http://192.168.1.10:8096/video"))
         assertTrue(CastLinks.canSend("RTSP://cam.local/1"))
-        for (url in listOf("http://127.0.0.1:4000/s/x", "http://localhost/x", "http://[::1]:80/x", "/sdcard/a.mkv", "content://x/y")) {
+        assertTrue(CastLinks.canSend("http://127.0.0.1:4000/s/x")) // through CastRelay
+        for (url in listOf("https://127.0.0.1:4000/x", "rtsp://localhost/x", "/sdcard/a.mkv", "content://x/y")) {
             assertFalse(url, CastLinks.canSend(url))
         }
     }
 
     @Test
     fun searchesTheOwnNetwork() {
-        val hosts = CastClient.neighbours("192.168.1.77")
+        val hosts = CastClient.neighbours("192.168.50.7")
         assertEquals(254, hosts.size)
-        assertTrue("192.168.1.139" in hosts)
+        assertTrue("192.168.50.20" in hosts)
     }
 
     private fun raw(text: String): String = Socket("127.0.0.1", port).use {

@@ -61,6 +61,7 @@
         android:layout_width="match_parent"
         android:layout_height="210dp"
         android:layout_marginTop="8dp"
+        android:layout_weight="1"
         android:background="@drawable/bg_app_update_notes"
         android:clipToOutline="true"
         android:fadingEdge="vertical"
@@ -100,7 +101,18 @@
         android:layout_marginTop="20dp"
         android:indeterminate="true"
         android:indeterminateTint="?attr/mpvAccentHot"
+        android:progressTint="?attr/mpvAccentHot"
         android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/updateProgressText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:textColor="@color/tv_text_dim"
+        android:textSize="15sp"
+        android:visibility="gone"
+        tools:text="42% · 27 MB of 64 MB" />
 
     <LinearLayout
         android:id="@+id/updateActions"

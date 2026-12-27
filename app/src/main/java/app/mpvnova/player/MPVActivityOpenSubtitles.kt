@@ -1,5 +1,6 @@
 package app.mpvnova.player
 
+import app.mpvnova.player.lingo.subtitle.withSpelledOutEpisode
 import java.io.File
 import java.util.concurrent.atomic.AtomicLong
 
@@ -25,7 +26,7 @@ internal fun MPVActivity.openOpenSubtitlesSearch(onDismiss: () -> Unit = {}) {
         activity = this,
         initialQuery = OpenSubtitlesQuery(
             initialTitle, OpenSubtitlesSettings.language(this), presentation?.season, presentation?.episode,
-        ),
+        ).withSpelledOutEpisode(),
         localFile = localFile,
         downloadedSubtitles = { openSubtitles.downloadedFilesById() },
         onSubtitle = { subtitle, result ->

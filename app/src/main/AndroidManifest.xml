@@ -55,6 +55,8 @@
     <uses-permission android:name="com.ichi2.anki.permission.READ_WRITE_DATABASE" />
     <queries>
         <package android:name="com.ichi2.anki" />
+        <!-- Lingo: downloads torrents, see lingo/torrent -->
+        <package android:name="ru.yourok.torrserve" />
         <!-- Lingo: text-to-speech engines, for word pronunciation -->
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
@@ -112,6 +114,20 @@
                 <data android:scheme="file" />
                 <data android:mimeType="video/*" />
                 <data android:mimeType="audio/*" />
+            </intent-filter>
+            <!-- mpvNova Lingo: the same without BROWSABLE, and before it. Android 6-11 takes a filter
+                 for every BROWSABLE web link for a browser, and leaves it out of an app's list of
+                 players (LampaX) when another player happens to be the default browser. -->
+            <intent-filter tools:ignore="AppLinkUrlError">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+                <data android:mimeType="video/*" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="application/vnd.apple.mpegurl" />
             </intent-filter>
             <intent-filter> <!-- HTTP(S) with MIME type (#43) -->
                 <action android:name="android.intent.action.VIEW" />
@@ -321,6 +337,10 @@
             android:name=".lingo.cast.CastReceiverService"
             android:foregroundServiceType="connectedDevice"
             android:exported="false" />
+        <service
+            android:name=".lingo.cast.CastRelayService"
+            android:foregroundServiceType="connectedDevice"
+            android:exported="false" />
         <receiver android:name=".lingo.cast.CastBootReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
@@ -335,6 +355,21 @@
             android:taskAffinity=""
             android:theme="@style/AppTheme.ExternalPlayer"
             android:exported="false" />
+
+        <!-- mpvNova Lingo: magnet links from other apps, played through TorrServe -->
+        <activity
+            android:name=".lingo.torrent.TorrentActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize"
+            android:excludeFromRecents="true"
+            android:theme="@style/AppTheme.ExternalPlayer"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="magnet" />
+            </intent-filter>
+        </activity>
 
         <receiver android:name=".NotificationButtonReceiver" android:exported="false">
             <intent-filter>

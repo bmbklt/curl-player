@@ -30,6 +30,10 @@ import app.mpvnova.player.databinding.DialogSettingsInputBinding
 import app.mpvnova.player.databinding.DialogSettingsProgressBinding
 
 private const val DIALOG_WIDTH_FRACTION = 0.5f
+
+// Curl Player: half of a phone's screen is too narrow. TVs are at least 936dp wide, see UiScale.
+private const val NARROW_DIALOG_WIDTH_FRACTION = 0.92f
+private const val NARROW_SCREEN_DP = 900f
 private const val DIALOG_MAX_WIDTH_DP = 560f
 private const val CHOICE_LIST_MAX_HEIGHT_DP = 300f
 private const val DISABLED_CHOICE_ALPHA = 0.58f
@@ -282,7 +286,19 @@ internal fun Dialog.styleAsTvPanel(
         AppearanceTheme.applyDialogShellDepth(context, this)
     }
     AppearanceTheme.applyDialogBackdropDim(context, this)
+    sizeAsTvPanel()
+    val hostActivity = StackedDialogManager.findHostActivity(context)
+    if (registerAsStackedChild && hostActivity is MPVActivity && hostActivity.overlayChrome.hasOpenDialog) {
+        hostActivity.registerStackedChildDialog(this)
+    } else if (hostActivity != null) {
+        StackedDialogManager.register(hostActivity, this)
+    }
+}
+
+internal fun Dialog.sizeAsTvPanel() {
     val metrics = context.resources.displayMetrics
+    val narrow = metrics.widthPixels / metrics.density < NARROW_SCREEN_DP
+    val widthFraction = if (narrow) NARROW_DIALOG_WIDTH_FRACTION else DIALOG_WIDTH_FRACTION
     val maxWidthPx = TypedValue.applyDimension(
         TypedValue.COMPLEX_UNIT_DIP, DIALOG_MAX_WIDTH_DP, metrics
     ).toInt()
@@ -290,14 +306,8 @@ internal fun Dialog.styleAsTvPanel(
         setBackgroundDrawableResource(android.R.color.transparent)
         decorView.setPadding(0, 0, 0, 0)
         setLayout(
-            minOf((metrics.widthPixels * DIALOG_WIDTH_FRACTION).toInt(), maxWidthPx),
+            minOf((metrics.widthPixels * widthFraction).toInt(), maxWidthPx),
             WindowManager.LayoutParams.WRAP_CONTENT,
         )
-    }
-    val hostActivity = StackedDialogManager.findHostActivity(context)
-    if (registerAsStackedChild && hostActivity is MPVActivity && hostActivity.overlayChrome.hasOpenDialog) {
-        hostActivity.registerStackedChildDialog(this)
-    } else if (hostActivity != null) {
-        StackedDialogManager.register(hostActivity, this)
     }
 }

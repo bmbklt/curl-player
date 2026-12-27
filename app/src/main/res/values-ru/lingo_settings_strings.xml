@@ -92,9 +92,13 @@
     <string name="lingo_btn_cast">Смотреть на телевизоре</string>
     <string name="lingo_cast_searching">Ищу телевизоры с Курл плеером…</string>
     <string name="lingo_cast_nothing_found">Телевизор не найден. Телефон и телевизор должны быть в одной сети, а Курл плеер на телевизоре нужно хотя бы раз открыть</string>
-    <string name="lingo_cast_not_a_stream">На телевизор можно отправить только видео из интернета или домашней сети. Это видео лежит на телефоне или открыто через него</string>
+    <string name="lingo_cast_not_a_stream">На телевизор можно отправить только потоковое видео. Это видео — файл на телефоне</string>
     <string name="lingo_cast_sending">Отправляю на %1$s… В первый раз выберите «Разрешить» на телевизоре</string>
     <string name="lingo_cast_playing">Играет на %1$s</string>
+    <string name="lingo_cast_playing_relayed">Играет на %1$s через телефон. Не закрывайте этот плеер</string>
+    <string name="lingo_cast_relay_title">Телевизор играет через этот телефон</string>
+    <string name="lingo_cast_relay_text">Оставайтесь в сети Wi-Fi и не закрывайте плеер. Экран можно выключить</string>
+    <string name="lingo_cast_relay_stop">Остановить</string>
     <string name="lingo_cast_denied">Телевизор не разрешил. Попробовать снова можно через полминуты</string>
     <string name="lingo_cast_no_answer">На телевизоре никто не выбрал «Разрешить». Попробуйте ещё раз</string>
     <string name="lingo_cast_busy">Телевизор занят. Попробуйте чуть позже</string>
@@ -111,4 +115,20 @@
     <string name="lingo_pref_receive_streams_summary">На телефоне откройте видео в Курл плеере и нажмите «Смотреть на телевизоре». Работает и при закрытом приложении, только в одной сети</string>
     <string name="lingo_pref_forget_phones_title">Забыть разрешённые телефоны</string>
     <string name="lingo_pref_forget_phones_summary">Разрешено: %1$d</string>
+
+    <!-- Торренты через приложение TorrServe -->
+    <string name="lingo_torrent_title">Торрент</string>
+    <string name="lingo_torrent_connecting">Подключаюсь к TorrServe…</string>
+    <string name="lingo_torrent_no_torrserve">Для торрентов нужно приложение TorrServe. Установите его на это устройство и попробуйте снова</string>
+    <string name="lingo_torrent_no_server">Сервер TorrServe не работает. Откройте TorrServe, установите или запустите в нём сервер и попробуйте снова</string>
+    <string name="lingo_torrent_searching">Ищу раздающих… Найдено: %1$d</string>
+    <string name="lingo_torrent_nobody">Сейчас этот торрент никто не раздаёт. Попробуйте другой</string>
+    <string name="lingo_torrent_no_video">В этом торренте нет видео</string>
+    <string name="lingo_torrent_choose">Выберите, что смотреть</string>
+    <string name="lingo_torrent_buffering">Загрузка: %1$d%% · %2$s · раздающих: %3$d</string>
+    <string name="lingo_torrent_speed">%1$s/с</string>
+    <string name="lingo_torrent_failed">TorrServe не смог открыть этот торрент. Попробуйте ещё раз</string>
+
+    <!-- Обновление приложения -->
+    <string name="lingo_update_progress">%1$d%% · %2$s из %3$s</string>
 </resources>

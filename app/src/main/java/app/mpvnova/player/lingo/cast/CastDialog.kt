@@ -18,6 +18,8 @@ import app.mpvnova.player.mpvGetPropertyInt
 import app.mpvnova.player.mpvGetPropertyString
 import app.mpvnova.player.mpvSetPropertyAsync
 import app.mpvnova.player.showWidePlayerDialog
+import java.io.IOException
+import java.net.InetAddress
 import java.util.concurrent.Executors
 
 /** "Play on TV" in the phone's player: finds TVs with Curl Player and sends the stream to one. */
@@ -82,18 +84,28 @@ internal class CastDialog(private val activity: MPVActivity) {
         binding.choiceListCard.visibility = View.GONE
         say(activity.getString(R.string.lingo_cast_sending, target.name))
         network.execute {
-            val reply = client.play(target, pairings.token, activity.lingoDeviceName(), stream)
-            onMain { finished(target, reply) }
+            val relays = try {
+                CastRelays.open(stream, CastRelays.ownAddress(target), InetAddress.getByName(target.host))
+            } catch (_: IOException) {
+                onMain { finished(target, null, false) }
+                return@execute
+            }
+            relays?.let { CastRelayService.start(activity.applicationContext, it) }
+            val reply = client.play(target, pairings.token, activity.lingoDeviceName(), relays?.stream ?: stream)
+            // Not on the main thread: also when the dialog was closed while the TV was asking.
+            if (reply == CastReply.PLAYING) CastRelayService.keepOnly(relays) else relays?.let(CastRelayService::end)
+            onMain { finished(target, reply, relays != null) }
         }
     }
 
-    private fun finished(target: CastTarget, reply: CastReply?) {
+    private fun finished(target: CastTarget, reply: CastReply?, relayed: Boolean) {
         if (reply == CastReply.PLAYING) {
             pairings.lastTarget = target
             mpvSetPropertyAsync("pause", true)
             dialog.dismiss()
-            val text = activity.getString(R.string.lingo_cast_playing, target.name)
-            Toast.makeText(activity, text, Toast.LENGTH_SHORT).show()
+            val text = if (relayed) R.string.lingo_cast_playing_relayed else R.string.lingo_cast_playing
+            val length = if (relayed) Toast.LENGTH_LONG else Toast.LENGTH_SHORT
+            Toast.makeText(activity, activity.getString(text, target.name), length).show()
             return
         }
         sending = false
@@ -117,7 +129,9 @@ internal class CastDialog(private val activity: MPVActivity) {
         binding.choiceMessage.text = text
     }
 
-    private fun onMain(action: () -> Unit) = activity.runOnUiThread { if (!closed) action() }
+    /** The player may have been closed meanwhile, and the dialog's window with it. */
+    private fun onMain(action: () -> Unit) =
+        activity.runOnUiThread { if (!closed && !activity.isDestroyed) action() }
 
     /** What plays now, from where it is now, with the subtitles that came separately. */
     private fun currentStream(): CastStream? {

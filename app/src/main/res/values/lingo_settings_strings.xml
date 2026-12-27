@@ -94,9 +94,13 @@
     <string name="lingo_btn_cast">Play on TV</string>
     <string name="lingo_cast_searching">Looking for TVs with Curl Player…</string>
     <string name="lingo_cast_nothing_found">No TV found. The phone and the TV must be in the same network, and Curl Player on the TV must have been opened at least once</string>
-    <string name="lingo_cast_not_a_stream">Only streams from the internet or your network can go to the TV. This video is on the phone or opened through it</string>
+    <string name="lingo_cast_not_a_stream">Only streams can go to the TV. This video is a file on the phone</string>
     <string name="lingo_cast_sending">Sending to %1$s… The first time, choose “Allow” on the TV</string>
     <string name="lingo_cast_playing">Playing on %1$s</string>
+    <string name="lingo_cast_playing_relayed">Playing on %1$s through this phone. Leave this player open</string>
+    <string name="lingo_cast_relay_title">The TV is playing through this phone</string>
+    <string name="lingo_cast_relay_text">Stay on Wi-Fi and leave the player open. You can turn the screen off</string>
+    <string name="lingo_cast_relay_stop">Stop</string>
     <string name="lingo_cast_denied">The TV didn\'t allow it. You can try again in half a minute</string>
     <string name="lingo_cast_no_answer">Nobody chose “Allow” on the TV. Try again</string>
     <string name="lingo_cast_busy">The TV is busy. Try again in a moment</string>
@@ -113,4 +117,20 @@
     <string name="lingo_pref_receive_streams_summary">On the phone, open a stream in Curl Player and tap “Play on TV”. Works while this app is closed, in the same network only</string>
     <string name="lingo_pref_forget_phones_title">Forget allowed phones</string>
     <string name="lingo_pref_forget_phones_summary">Allowed: %1$d</string>
+
+    <!-- Torrents through the TorrServe app -->
+    <string name="lingo_torrent_title">Torrent</string>
+    <string name="lingo_torrent_connecting">Connecting to TorrServe…</string>
+    <string name="lingo_torrent_no_torrserve">Torrents need the TorrServe app. Install it on this device and try again</string>
+    <string name="lingo_torrent_no_server">TorrServe\'s server isn\'t running. Open TorrServe, install or start the server there, and try again</string>
+    <string name="lingo_torrent_searching">Looking for people who share this torrent… Found: %1$d</string>
+    <string name="lingo_torrent_nobody">Nobody is sharing this torrent right now. Try another one</string>
+    <string name="lingo_torrent_no_video">There is no video in this torrent</string>
+    <string name="lingo_torrent_choose">Choose what to play</string>
+    <string name="lingo_torrent_buffering">Loading: %1$d%% · %2$s · peers: %3$d</string>
+    <string name="lingo_torrent_speed">%1$s/s</string>
+    <string name="lingo_torrent_failed">TorrServe couldn\'t open this torrent. Try again</string>
+
+    <!-- App update -->
+    <string name="lingo_update_progress">%1$d%% · %2$s of %3$s</string>
 </resources>

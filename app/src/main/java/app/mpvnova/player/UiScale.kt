@@ -56,7 +56,11 @@ internal object UiScale {
             base.resources.configuration.densityDpi == targetDensityDpi
         if (unchanged)
             return base
-        val config = Configuration(base.resources.configuration).apply { densityDpi = targetDensityDpi }
+        val config = Configuration(base.resources.configuration).apply {
+            // Android limits a dialog's height to screenHeightDp; left in the old dp, it cuts dialogs off on phones.
+            screenHeightDp = screenHeightDp * densityDpi / targetDensityDpi
+            densityDpi = targetDensityDpi
+        }
         return base.createConfigurationContext(config)
     }
 }

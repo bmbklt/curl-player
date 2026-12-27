@@ -13,6 +13,7 @@ import android.widget.ListView
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import app.mpvnova.player.lingo.subtitle.OriginalTitle
 import java.io.File
 import java.text.DateFormat
 import java.util.Locale
@@ -105,6 +106,7 @@ internal class OpenSubtitlesSearchDialog(
 
     init {
         title.setText(initialQuery.title)
+        OriginalTitle.fill(title, episodeMode)
         season.setText(initialQuery.season?.let { String.format(Locale.US, "%d", it) }.orEmpty())
         episode.setText(initialQuery.episode?.let { String.format(Locale.US, "%d", it) }.orEmpty())
         sizeEpisodeFields()

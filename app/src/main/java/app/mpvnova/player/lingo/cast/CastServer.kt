@@ -143,7 +143,7 @@ internal class CastServer(
     }
 }
 
-/** Just enough HTTP for [CastServer]. */
+/** Just enough HTTP for [CastServer] and [CastRelay]. */
 internal class HttpRequest(val target: String, val headers: Map<String, String>, val body: String) {
     companion object {
         private const val MAX_LINE = 4_096
@@ -151,11 +151,11 @@ internal class HttpRequest(val target: String, val headers: Map<String, String>,
         private const val MAX_BODY = 512 * 1_024
 
         /** Null if it isn't a request this server could want. */
-        fun read(input: InputStream): HttpRequest? {
-            val start = line(input)?.split(' ')?.takeIf { it.size == 3 } ?: return null
+        fun read(input: InputStream, maxLine: Int = MAX_LINE): HttpRequest? {
+            val start = line(input, maxLine)?.split(' ')?.takeIf { it.size == 3 } ?: return null
             val headers = HashMap<String, String>()
             repeat(MAX_HEADERS) {
-                val line = line(input) ?: return null
+                val line = line(input, maxLine) ?: return null
                 if (line.isEmpty()) {
                     val length = headers["content-length"]?.let { it.toIntOrNull() ?: -1 } ?: 0
                     return body(input, length)?.let { HttpRequest("${start[0]} ${start[1]}", headers, it) }
@@ -165,9 +165,9 @@ internal class HttpRequest(val target: String, val headers: Map<String, String>,
             return null
         }
 
-        private fun line(input: InputStream): String? {
+        private fun line(input: InputStream, max: Int): String? {
             val bytes = ByteArrayOutputStream()
-            while (bytes.size() < MAX_LINE) {
+            while (bytes.size() < max) {
                 when (val next = input.read()) {
                     -1 -> return null
                     '\n'.code -> return bytes.toString("UTF-8").removeSuffix("\r")

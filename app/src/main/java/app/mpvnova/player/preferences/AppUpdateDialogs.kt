@@ -117,6 +117,7 @@ internal fun AppUpdateManager.showGlassDialog(
     dialog = MaterialAlertDialogBuilder(activity)
         .setView(binding.root)
         .create()
+    binding.fitUpdateDialog(dialog)
     dialog.setOnShowListener {
         dialog.styleAsTvPanel(registerAsStackedChild = false)
         binding.dialogFocusTarget()?.requestFocus()

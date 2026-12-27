@@ -149,7 +149,7 @@ internal fun fetchRecentReleasesForContext(context: Context): Boolean {
     return true
 }
 
-internal fun AppUpdateManager.downloadApk(release: ReleaseInfo): File {
+internal fun AppUpdateManager.downloadApk(release: ReleaseInfo, onProgress: (Long, Long) -> Unit): File {
     val updatesDir = prepareUpdatesDir()
     val partialFile = File.createTempFile("update-", ".part", updatesDir)
     val apkFile = File(updatesDir, "${partialFile.nameWithoutExtension}.apk")
@@ -168,7 +168,7 @@ internal fun AppUpdateManager.downloadApk(release: ReleaseInfo): File {
             if (responseError != null)
                 throw IOException(responseError)
             val expectedLength = connection.expectedDownloadLength()
-            connection.writeDownloadedApk(partialFile, expectedLength)
+            connection.writeDownloadedApk(partialFile, expectedLength, onProgress)
         } finally {
             connection.disconnect()
         }
@@ -205,7 +205,11 @@ private fun requireSuccessfulResponse(responseCode: Int, message: String) {
         throw IOException("$message with HTTP $responseCode")
 }
 
-private fun HttpURLConnection.writeDownloadedApk(apkFile: File, expectedLength: Long?) {
+private fun HttpURLConnection.writeDownloadedApk(
+    apkFile: File,
+    expectedLength: Long?,
+    onProgress: (Long, Long) -> Unit,
+) {
     val downloadLimit = expectedLength ?: MAX_UPDATE_APK_BYTES
     val sizeLimitError = if (expectedLength == null) APK_SIZE_LIMIT_ERROR
         else "The downloaded APK exceeded its expected size"
@@ -221,6 +225,7 @@ private fun HttpURLConnection.writeDownloadedApk(apkFile: File, expectedLength: 
                     throw IOException(sizeLimitError)
                 output.write(buffer, 0, count)
                 downloaded += count
+                if (expectedLength != null) onProgress(downloaded, expectedLength)
             }
         }
     }

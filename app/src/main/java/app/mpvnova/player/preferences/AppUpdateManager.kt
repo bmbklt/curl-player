@@ -21,6 +21,10 @@ class AppUpdateManager(internal val activity: Activity) {
     var onDialogKeyEvent: (() -> Unit)? = null
 
     internal var busyDialog: AlertDialog? = null
+
+    /** Curl Player: written by the download's thread only. */
+    @Volatile
+    internal var shownDownloadPercent = -1
     internal var installProgressDialog: AlertDialog? = null
     internal var pendingInstallApk: File? = null
     internal var pendingInstallTag: String? = null
