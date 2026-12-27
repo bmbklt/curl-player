@@ -85,6 +85,16 @@ lingo/
                             series from other apps come as a playlist ("video_list" + "video_list.subtitles", one Bundle
                             of uris/names per episode); ExternalPlayerActivity drops those, so the playing episode's
                             subtitles are copied into "subs"/"subs.name" first (one-line hook in startPlayer)
+  cast/                     "Play on TV": a phone sends the stream it plays (link, title, position, external
+                            subtitles); the TV opens the link itself, nothing runs through the phone
+    CastStream.kt           the message; only network links, never files of the TV
+    CastServer.kt           TV: tiny HTTP server, port 45871 (GET /curl-cast, POST /curl-cast/play + phone token)
+    CastClient.kt           phone: asks every address of its /24 network (no mDNS: many routers drop it), sends
+    CastReceiver(Service).kt  TV: foreground service, on by default on TVs, also after boot and updates; hook in
+                            MpvNovaApplication. Android 10+ lets it open the player only while the app is open
+    CastApproval.kt         TV: asks once per phone ("Allow"), then remembers a hash of its token (CastPairings.kt)
+    CastPlayback.kt         TV: wakes the screen, closes a film still playing (libmpv is one per process), plays
+    CastDialog.kt           phone: list of TVs; button LINGO_CAST in the player bar, hidden on TVs
   PlaybackDebugLog.kt       debug builds: logs the launching intent and mpv's subtitle tracks (tag LingoLaunch)
   subtitle/ExternalSubtitleLabel.kt
                             title + language for subtitles other apps pass ("subs" / "subs.name"); hook in
@@ -122,6 +132,7 @@ Rules that keep the multi-language path open:
 | 5b | Phones and tablets | Done (tested in the Pixel 2 emulator, Android 12): one tap on the subtitles pauses and shows the line translation, tap a word / drag over words to look up, Save button, tap the video to resume, Back closes (also via the back dispatcher for Android 16 gesture Back); taps elsewhere toggle the player controls (upstream has no touch support in the player); AnkiDroid install prompt (also on TV). A capitalised word at the start of a sentence is looked up in lowercase first (back to the capitalised form if that finds nothing, so names still work); when the dictionary's meanings miss the plain translation, it is shown above them ("are" → являются, noun ар). Known: the system nav bar can stay visible after a dialog on phones | ~2M |
 | 5c | Phone/tablet polish | Centre play/pause button, double-tap previous/next line (replay the current line when well into it, 10 s seeks without subtitles), names for subtitles from other apps, launch debug log. Tested in the emulator; subtitle names confirmed on the tablet. Series from other apps: subtitles arrive per episode in its playlist, now picked up. Pronunciation button (touch) | ~3M |
 | 5d | Pronunciation and richer cards | Speaker button in the translation panel (touch); series from other apps get their per-episode subtitles; Russian-letter transcription; cards with WooordHunt US + UK audio (Google voice fallback) and a Transcription field; deck «Колодочка»; show and episode tags; app renamed "Curl Player" with a "Курл плеер" icon. All confirmed on the tablet | ~3M |
+| 5e | Play on TV | Built and tested between two emulators (Android 12 phone, Android 9 as the TV): first-time question, known phone, film already playing, screen off, reboot, settings. Still to do on the real TV with a real phone. Not covered: files on the phone and network shares (the phone would have to serve them) | |
 | 6 | (later) official Google / DeepL / offline Wiktionary providers, more languages, reverse direction | Configure and go | ~1M each |
 | 7 | Curl Cards: private Telegram Mini App + bot on a private server for reviewing saved words; AnkiDroid stays as the local copy | Phase 1 built (server, bot, second destination in the player); phase 2 done, confirmed in Telegram (Mini App: review with FSRS, three styles, Wooordhunt view), see cards/PLAN.md | ~10–13M |
 

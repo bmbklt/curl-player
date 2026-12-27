@@ -1,5 +1,6 @@
 package app.mpvnova.player
 
+import app.mpvnova.player.lingo.cast.EXTRA_LINGO_CAST
 import android.content.SharedPreferences
 import kotlin.math.abs
 
@@ -24,7 +25,8 @@ internal fun MPVActivity.readPlaybackSettings(
     seekStepMs = readSeekStepSeconds(prefs) * MILLIS_PER_SECOND_LONG
     seekKeysUseInputConf = prefs.getBoolean("seek_keys_use_inputconf", false)
     playbackSession.preferExternalForwardedSubtitles =
-        prefs.getBoolean(PREF_PREFER_EXTERNAL_FORWARDED_SUBTITLES, false)
+        prefs.getBoolean(PREF_PREFER_EXTERNAL_FORWARDED_SUBTITLES, false) ||
+        intent.getBooleanExtra(EXTRA_LINGO_CAST, false) // Lingo: subtitles chosen on the phone
     readDelayDefaults(prefs)
     fastSeekEnabled = prefs.getBoolean("fast_seek_enabled", false)
     readScreensaverSettings(prefs)

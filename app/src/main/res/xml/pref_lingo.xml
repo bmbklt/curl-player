@@ -161,4 +161,22 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
+        android:title="@string/lingo_pref_category_cast">
+
+        <!-- On by default on TVs only: LingoPreferenceFragment shows the real state. -->
+        <SwitchPreferenceCompat
+            app:iconSpaceReserved="false"
+            android:key="receive_streams"
+            android:title="@string/lingo_pref_receive_streams_title"
+            android:summary="@string/lingo_pref_receive_streams_summary" />
+
+        <Preference
+            app:iconSpaceReserved="false"
+            android:key="forget_phones"
+            android:title="@string/lingo_pref_forget_phones_title" />
+
+    </PreferenceCategory>
+
 </PreferenceScreen>

@@ -1,5 +1,6 @@
 package app.mpvnova.player.lingo
 
+import android.content.pm.PackageManager
 import android.util.Log
 import android.view.KeyEvent
 import androidx.lifecycle.DefaultLifecycleObserver
@@ -12,6 +13,7 @@ import app.mpvnova.player.addMpvObserver
 import app.mpvnova.player.applyPlayerUiCustomization
 import app.mpvnova.player.lingo.anki.AnkiDroidExporter
 import app.mpvnova.player.lingo.anki.AnkiInstallPrompt
+import app.mpvnova.player.lingo.cast.CastDialog
 import app.mpvnova.player.lingo.settings.LingoSettings
 import app.mpvnova.player.lingo.speech.Pronouncer
 import app.mpvnova.player.lingo.store.LingoDb
@@ -178,6 +180,14 @@ internal class LingoController(private val activity: MPVActivity) {
         wordMode.cancel()
         mpvSetPropertyAsync("pause", true)
         if (!AnkiDroidExporter.open(activity)) offerAnkiInstall()
+    }
+
+    /** "Play on TV" is for devices in the hand; a TV is where streams go. */
+    fun isCastButtonAvailable(): Boolean = !activity.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+
+    fun openCast() {
+        wordMode.cancel()
+        CastDialog(activity).show()
     }
 
     private fun offerAnkiInstall() {

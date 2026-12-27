@@ -88,4 +88,27 @@
     <string name="lingo_pref_match_frame_rate_title">Частота телевизора как у видео</string>
     <string name="lingo_pref_match_frame_rate_summary">Плавное движение камеры на телевизоре. В начале видео экран может на секунду погаснуть. Применяется со следующего видео</string>
     <string name="lingo_direct_video_picture_subtitles">Субтитры-картинки не видны в режиме плавного 4K. Выберите текстовую дорожку или выключите режим: Настройки → Изучение языка</string>
+
+    <string name="lingo_btn_cast">Смотреть на телевизоре</string>
+    <string name="lingo_cast_searching">Ищу телевизоры с Курл плеером…</string>
+    <string name="lingo_cast_nothing_found">Телевизор не найден. Телефон и телевизор должны быть в одной сети, а Курл плеер на телевизоре нужно хотя бы раз открыть</string>
+    <string name="lingo_cast_not_a_stream">На телевизор можно отправить только видео из интернета или домашней сети. Это видео лежит на телефоне или открыто через него</string>
+    <string name="lingo_cast_sending">Отправляю на %1$s… В первый раз выберите «Разрешить» на телевизоре</string>
+    <string name="lingo_cast_playing">Играет на %1$s</string>
+    <string name="lingo_cast_denied">Телевизор не разрешил. Попробовать снова можно через полминуты</string>
+    <string name="lingo_cast_no_answer">На телевизоре никто не выбрал «Разрешить». Попробуйте ещё раз</string>
+    <string name="lingo_cast_busy">Телевизор занят. Попробуйте чуть позже</string>
+    <string name="lingo_cast_not_open">Сначала откройте Курл плеер на телевизоре и попробуйте снова</string>
+    <string name="lingo_cast_unreachable">Телевизор не отвечает. Проверьте, что он включён</string>
+    <string name="lingo_cast_failed">Телевизор не смог открыть это видео</string>
+    <string name="lingo_cast_waiting">Можно отправлять видео с телефона</string>
+    <string name="lingo_cast_allow_title">Включать видео с %1$s?</string>
+    <string name="lingo_cast_allow_message">Это устройство в вашей сети хочет включать здесь видео. Телевизор спрашивает один раз для каждого устройства.</string>
+    <string name="lingo_cast_allow">Разрешить</string>
+    <string name="lingo_cast_deny">Не разрешать</string>
+    <string name="lingo_pref_category_cast">Видео с телефона</string>
+    <string name="lingo_pref_receive_streams_title">Включать видео, отправленные сюда</string>
+    <string name="lingo_pref_receive_streams_summary">На телефоне откройте видео в Курл плеере и нажмите «Смотреть на телевизоре». Работает и при закрытом приложении, только в одной сети</string>
+    <string name="lingo_pref_forget_phones_title">Забыть разрешённые телефоны</string>
+    <string name="lingo_pref_forget_phones_summary">Разрешено: %1$d</string>
 </resources>

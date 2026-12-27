@@ -47,6 +47,10 @@
         <package android:name="org.localsend.localsend_app" />
     </queries>
 
+    <!-- mpvNova Lingo: wait for streams from phones -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- mpvNova Lingo: add saved words to AnkiDroid -->
     <uses-permission android:name="com.ichi2.anki.permission.READ_WRITE_DATABASE" />
     <queries>
@@ -311,6 +315,26 @@
             android:exported="false" />
 
         <receiver android:name=".preferences.ProfiledUpdateReceiver" android:exported="false" />
+
+        <!-- mpvNova Lingo: streams sent by phones ("Play on TV"), see lingo/cast/CastReceiver.kt -->
+        <service
+            android:name=".lingo.cast.CastReceiverService"
+            android:foregroundServiceType="connectedDevice"
+            android:exported="false" />
+        <receiver android:name=".lingo.cast.CastBootReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <activity
+            android:name=".lingo.cast.CastApprovalActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:taskAffinity=""
+            android:theme="@style/AppTheme.ExternalPlayer"
+            android:exported="false" />
 
         <receiver android:name=".NotificationButtonReceiver" android:exported="false">
             <intent-filter>

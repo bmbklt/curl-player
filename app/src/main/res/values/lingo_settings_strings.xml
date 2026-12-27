@@ -90,4 +90,27 @@
     <string name="lingo_pref_match_frame_rate_title">Match the TV to the video\'s frame rate</string>
     <string name="lingo_pref_match_frame_rate_summary">Smoother camera moves on a TV. The screen may go black for a moment when a video starts. Works from the next video</string>
     <string name="lingo_direct_video_picture_subtitles">Picture subtitles can\'t be shown with smooth 4K. Choose a text track, or turn it off in Settings → Language learning</string>
+
+    <string name="lingo_btn_cast">Play on TV</string>
+    <string name="lingo_cast_searching">Looking for TVs with Curl Player…</string>
+    <string name="lingo_cast_nothing_found">No TV found. The phone and the TV must be in the same network, and Curl Player on the TV must have been opened at least once</string>
+    <string name="lingo_cast_not_a_stream">Only streams from the internet or your network can go to the TV. This video is on the phone or opened through it</string>
+    <string name="lingo_cast_sending">Sending to %1$s… The first time, choose “Allow” on the TV</string>
+    <string name="lingo_cast_playing">Playing on %1$s</string>
+    <string name="lingo_cast_denied">The TV didn\'t allow it. You can try again in half a minute</string>
+    <string name="lingo_cast_no_answer">Nobody chose “Allow” on the TV. Try again</string>
+    <string name="lingo_cast_busy">The TV is busy. Try again in a moment</string>
+    <string name="lingo_cast_not_open">Open Curl Player on the TV first, then try again</string>
+    <string name="lingo_cast_unreachable">The TV doesn\'t answer. Check that it is on</string>
+    <string name="lingo_cast_failed">The TV couldn\'t open this video</string>
+    <string name="lingo_cast_waiting">Ready for videos from your phone</string>
+    <string name="lingo_cast_allow_title">Play videos from %1$s?</string>
+    <string name="lingo_cast_allow_message">This device in your network wants to play videos here. The TV asks only once per device.</string>
+    <string name="lingo_cast_allow">Allow</string>
+    <string name="lingo_cast_deny">Don\'t allow</string>
+    <string name="lingo_pref_category_cast">Play from the phone</string>
+    <string name="lingo_pref_receive_streams_title">Play videos sent to this device</string>
+    <string name="lingo_pref_receive_streams_summary">On the phone, open a stream in Curl Player and tap “Play on TV”. Works while this app is closed, in the same network only</string>
+    <string name="lingo_pref_forget_phones_title">Forget allowed phones</string>
+    <string name="lingo_pref_forget_phones_summary">Allowed: %1$d</string>
 </resources>

@@ -18,6 +18,8 @@ import app.mpvnova.player.lingo.cards.CurlCardsApi
 import app.mpvnova.player.lingo.cards.CurlCardsException
 import app.mpvnova.player.lingo.cards.CurlCardsExporter
 import app.mpvnova.player.lingo.cards.CurlCardsPairingDialog
+import app.mpvnova.player.lingo.cast.CastPairings
+import app.mpvnova.player.lingo.cast.CastReceiver
 import app.mpvnova.player.lingo.store.LearningStore
 import app.mpvnova.player.lingo.store.LingoDb
 import app.mpvnova.player.lingo.store.SavedTerm
@@ -39,6 +41,7 @@ class LingoPreferenceFragment : StyledPreferenceFragment(R.xml.pref_lingo) {
     private val settings by lazy { LingoSettings(requireContext()) }
     private val db by lazy { LingoDb(requireContext()) }
     private val account by lazy { CurlCardsAccount(requireContext()) }
+    private val pairings by lazy { CastPairings(requireContext()) }
     private val io: ExecutorService = Executors.newSingleThreadExecutor()
 
     private val requestAnkiPermission =
@@ -70,6 +73,17 @@ class LingoPreferenceFragment : StyledPreferenceFragment(R.xml.pref_lingo) {
         onClick(KEY_SAVED_WORDS) { showSavedWords() }
         onClick(KEY_EXPORT_PENDING) { exportPending() }
         onClick(KEY_CLEAR_CACHE) { confirmClearCache() }
+        findPreference<TwoStatePreference>(LingoSettings.KEY_RECEIVE_STREAMS)?.apply {
+            isChecked = settings.receiveStreams
+            setOnPreferenceClickListener { // after the new state is saved
+                CastReceiver.update(requireContext())
+                true
+            }
+        }
+        onClick(KEY_FORGET_PHONES) {
+            pairings.forgetPhones()
+            refresh()
+        }
     }
 
     override fun onResume() {
@@ -101,6 +115,11 @@ class LingoPreferenceFragment : StyledPreferenceFragment(R.xml.pref_lingo) {
 
     /** Counts and AnkiDroid state in the summaries; queried off the main thread. */
     private fun refresh() {
+        findPreference<Preference>(KEY_FORGET_PHONES)?.apply {
+            val phones = pairings.allowedPhones
+            isEnabled = phones > 0
+            summary = getString(R.string.lingo_pref_forget_phones_summary, phones)
+        }
         val installed = AnkiDroidExporter.isInstalled(requireContext())
         findPreference<Preference>(KEY_ANKI_OPEN)?.summary =
             if (installed) null else getString(R.string.lingo_pref_anki_not_installed)
@@ -295,5 +314,6 @@ class LingoPreferenceFragment : StyledPreferenceFragment(R.xml.pref_lingo) {
         const val KEY_SAVED_WORDS = "saved_words"
         const val KEY_EXPORT_PENDING = "export_pending"
         const val KEY_CLEAR_CACHE = "clear_cache"
+        const val KEY_FORGET_PHONES = "forget_phones"
     }
 }

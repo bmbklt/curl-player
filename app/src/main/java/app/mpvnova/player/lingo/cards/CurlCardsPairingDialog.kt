@@ -6,10 +6,8 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.provider.Settings
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.RelativeSizeSpan
@@ -19,6 +17,7 @@ import android.view.WindowManager
 import android.widget.Toast
 import app.mpvnova.player.R
 import app.mpvnova.player.databinding.DialogSettingsConfirmationBinding
+import app.mpvnova.player.lingo.lingoDeviceName
 import app.mpvnova.player.preferences.styleAsTvPanel
 import java.util.concurrent.Executors
 
@@ -55,7 +54,7 @@ internal class CurlCardsPairingDialog(
         dialog.styleAsTvPanel()
         fitNarrowScreen()
         binding.confirmationCancelBtn.requestFocus()
-        inBackground({ api.startPairing(deviceName()) }, ::showCode) { error ->
+        inBackground({ api.startPairing(activity.lingoDeviceName()) }, ::showCode) { error ->
             binding.confirmationMessage.text = activity.getString(R.string.lingo_cards_unreachable, error.message)
         }
     }
@@ -128,11 +127,6 @@ internal class CurlCardsPairingDialog(
             }
         }
     }
-
-    /** The name the user gave the device ("Redmi Pad"), as shown in the bot's list. */
-    private fun deviceName(): String =
-        Settings.Global.getString(activity.contentResolver, Settings.Global.DEVICE_NAME)
-            ?.takeIf { it.isNotBlank() } ?: Build.MODEL
 
     private companion object {
         const val POLL_MS = 2_000L

@@ -2,6 +2,7 @@ package app.mpvnova.player.lingo.settings
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.content.pm.PackageManager
 import app.mpvnova.player.BuildConfig
 
 /**
@@ -10,6 +11,8 @@ import app.mpvnova.player.BuildConfig
  * the keys below must match that XML.
  */
 class LingoSettings(context: Context) {
+    private val isTv = context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+
     private val prefs: SharedPreferences =
         context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
@@ -36,6 +39,9 @@ class LingoSettings(context: Context) {
 
     /** Switch the TV to the frame rate of the video (see RefreshRate). */
     val matchFrameRate: Boolean get() = prefs.getBoolean(KEY_MATCH_FRAME_RATE, true)
+
+    /** Play streams that phones in the home network send (see CastReceiver). */
+    val receiveStreams: Boolean get() = prefs.getBoolean(KEY_RECEIVE_STREAMS, isTv)
 
     /** Add saved words to AnkiDroid. Off: words stay on the device and are sent once it's on again. */
     val ankiEnabled: Boolean get() = prefs.getBoolean(KEY_ANKI_ENABLED, true)
@@ -74,6 +80,7 @@ class LingoSettings(context: Context) {
         const val KEY_OFFLINE_FALLBACK = "offline_fallback"
         const val KEY_DIRECT_VIDEO = "direct_video"
         const val KEY_MATCH_FRAME_RATE = "match_frame_rate"
+        const val KEY_RECEIVE_STREAMS = "receive_streams"
         const val KEY_ANKI_ENABLED = "anki_enabled"
         const val KEY_ANKI_BUTTON = "anki_button"
         const val KEY_ANKI_AUDIO = "anki_audio"

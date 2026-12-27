@@ -27,6 +27,7 @@ internal class MpvNovaApplication : Application() {
             migrateRetiredPreferences()
             migratePreferredSubtitleOptIn()
         }
+        app.mpvnova.player.lingo.cast.CastReceiver.install(this) // Lingo
         val appContext = applicationContext
         Thread(
             {

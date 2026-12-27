@@ -44,6 +44,8 @@ private fun MPVActivity.bindOptionalQuickButtonListeners() = with(binding) {
     screenshotBtn.setOnClickListener { takeScreenshot() }
     lingoAnkiBtn.setOnClickListener { lingo.openAnkiDroid() }
     TooltipCompat.setTooltipText(lingoAnkiBtn, getString(R.string.lingo_btn_anki))
+    lingoCastBtn.setOnClickListener { lingo.openCast() }
+    TooltipCompat.setTooltipText(lingoCastBtn, getString(R.string.lingo_btn_cast))
     TooltipCompat.setTooltipText(screenshotBtn, getString(R.string.btn_screenshot))
     playlistBtn.setOnClickListener { openPlaylistMenu(pauseForDialog()) }
     TooltipCompat.setTooltipText(playlistBtn, getString(R.string.action_playlist))
