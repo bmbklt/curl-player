@@ -88,6 +88,9 @@
     <string name="lingo_pref_match_frame_rate_title">Частота телевизора как у видео</string>
     <string name="lingo_pref_match_frame_rate_summary">Плавное движение камеры на телевизоре. В начале видео экран может на секунду погаснуть. Применяется со следующего видео</string>
     <string name="lingo_direct_video_picture_subtitles">Субтитры-картинки не видны в режиме плавного 4K. Выберите текстовую дорожку или выключите режим: Настройки → Изучение языка</string>
+    <string name="lingo_stream_lower_quality">Это устройство не успевает декодировать %1$s. Включаю качество %2$s</string>
+    <string name="lingo_stream_no_decoder">Это видео слишком тяжёлое для устройства (%1$s, %2$s). Выберите качество 1080p или ниже</string>
+    <string name="lingo_stream_not_opened">Видео не открылось. Попробуйте другой источник или качество</string>
 
     <string name="lingo_btn_cast">Смотреть на телевизоре</string>
     <string name="lingo_cast_searching">Ищу телевизоры с Курл плеером…</string>

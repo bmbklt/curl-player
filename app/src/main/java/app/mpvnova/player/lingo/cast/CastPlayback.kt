@@ -14,6 +14,7 @@ import app.mpvnova.player.MPVActivity
 import app.mpvnova.player.MpvRuntimeOwnership
 import app.mpvnova.player.RecentOrigin
 import app.mpvnova.player.finishWithResult
+import app.mpvnova.player.lingo.launch.StreamHeaders
 
 /** Marks streams from a phone: the subtitles chosen there win over the TV's own rules. */
 internal const val EXTRA_LINGO_CAST = "app.mpvnova.player.lingo.CAST"
@@ -62,6 +63,7 @@ internal object CastPlayback {
                 val selected = stream.subtitles.filter { it.selected }.map { Uri.parse(it.url) }
                 putExtra("subs.enable", selected.toTypedArray())
             }
+            if (stream.headers.isNotEmpty()) putExtra(StreamHeaders.EXTRA, StreamHeaders.flatten(stream.headers))
             putExtra(EXTRA_LINGO_CAST, true)
             putExtra(EXTRA_RECENT_ORIGIN, RecentOrigin.OPEN_URL.wireValue)
             putExtra(EXTRA_RECENT_SOURCE_LABEL, phone)

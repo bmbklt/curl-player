@@ -145,7 +145,8 @@ internal class CastDialog(private val activity: MPVActivity) {
                     CastSubtitle(it, mpvGetPropertyString("$track/title"), selected)
                 }
         }
-        return CastStream(url, activity.currentVideoTitle, activity.psc.position, subtitles)
+        val headers = activity.lingo.streamLaunch.headers
+        return CastStream(url, activity.currentVideoTitle, activity.psc.position, subtitles, headers)
     }
 
     private companion object {

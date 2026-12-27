@@ -9,7 +9,7 @@ rootProject.file('local.properties').with { file ->
 }
 
 // Curl Player's own version. A release is the git tag "v" + this number; the updater compares the two.
-def curlVersion = '0.1.4'
+def curlVersion = '0.1.5'
 def (curlMajor, curlMinor, curlPatch) = curlVersion.tokenize('.')*.toInteger()
 
 // -PasMpvNova: a private build under upstream's app ID, for apps that only offer mpvNova as an

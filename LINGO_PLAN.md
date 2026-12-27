@@ -97,6 +97,11 @@ lingo/
     CastDialog.kt           phone: list of TVs; button LINGO_CAST in the player bar, hidden on TVs
     CastRelay(Service).kt   phone: passes streams from an app's own 127.0.0.1 server (LampaX, TorrServer) on to
                             the TV; only that TV may connect, only GET; ends after 30 min without requests
+  launch/                   what the app that opens a video sends along with the link
+    StreamHeaders.kt        its HTTP headers (`headers`), for servers that refuse the link without them
+    StreamQualities.kt      its other qualities of the same video (LampaX: `X-DDD-Quality`)
+    StreamLaunch.kt         applies the headers; plays a lower quality when the device has no decoder for the codec
+    LaunchExtras.kt         passes both to the player; the answer the way DDD Player gives it
   torrent/                  magnet links from other apps, played through the TorrServe app's server (127.0.0.1:8090)
     TorrentActivity.kt      progress panel; starts TorrServe if needed, opens the player, answers the calling app
     TorrentChoice.kt        which file is the wanted episode (DDD extras, S01E02 marks, plain numbers), else asks

@@ -11,6 +11,7 @@ internal data class DirectVideoCandidate(
     val hasVideoFilters: Boolean,
     /** OpenGL ES version as Android reports it: 0x00020000 is 2.0. */
     val glEsVersion: Int,
+    val hasHardwareDecoder: Boolean,
 )
 
 /** When video should skip the GPU ([DirectVideo]), and how big its surface must be then. */
@@ -27,6 +28,7 @@ internal object DirectVideoPolicy {
         video.glEsVersion < GL_ES_3 &&
             video.width * video.height > FULL_HD_PIXELS &&
             video.codec in HARDWARE_CODECS &&
+            video.hasHardwareDecoder &&
             video.rotation == 0 &&
             !video.hasVideoFilters
 

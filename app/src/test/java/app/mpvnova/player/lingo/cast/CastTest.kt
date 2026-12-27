@@ -23,6 +23,7 @@ class CastTest {
         "Гарри Поттер · S1 E2",
         362_883,
         listOf(CastSubtitle("https://example.org/en.vtt", "English", true), CastSubtitle("http://e.org/r.srt", null, false)),
+        mapOf("User-Agent" to "Mozilla/5.0 (KHTML, like Gecko)", "Referer" to "https://example.org/"),
     )
 
     @After

@@ -74,6 +74,7 @@ private fun MPVActivity.handleMpvEndFile(endFileReason: Long?) {
                 "duration=${playbackSession.resultDurationMs} " +
                 "completion=${playbackSession.playbackCompletionReached}"
         )
+        lingo.streamLaunch.onPlaybackEnded(endFileReason)
         finishWithResult(RESULT_OK, includeTimePos = true)
     }
 }

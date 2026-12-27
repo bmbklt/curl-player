@@ -90,6 +90,9 @@
     <string name="lingo_pref_match_frame_rate_title">Match the TV to the video\'s frame rate</string>
     <string name="lingo_pref_match_frame_rate_summary">Smoother camera moves on a TV. The screen may go black for a moment when a video starts. Works from the next video</string>
     <string name="lingo_direct_video_picture_subtitles">Picture subtitles can\'t be shown with smooth 4K. Choose a text track, or turn it off in Settings → Language learning</string>
+    <string name="lingo_stream_lower_quality">This device can\'t decode %1$s fast enough. Switching to %2$s</string>
+    <string name="lingo_stream_no_decoder">This device is too slow for this video (%1$s, %2$s). Choose 1080p or lower</string>
+    <string name="lingo_stream_not_opened">The video didn\'t open. Try another source or quality</string>
 
     <string name="lingo_btn_cast">Play on TV</string>
     <string name="lingo_cast_searching">Looking for TVs with Curl Player…</string>

@@ -125,14 +125,16 @@ internal class DirectVideo(
     private fun candidate(): DirectVideoCandidate? {
         val track = "current-tracks/video"
         if (mpvGetPropertyBoolean("$track/image") == true) return null
+        val codec = mpvGetPropertyString("$track/codec") ?: ""
         return DirectVideoCandidate(
-            codec = mpvGetPropertyString("$track/codec") ?: "",
+            codec = codec,
             width = mpvGetPropertyInt("$track/demux-w") ?: 0,
             height = mpvGetPropertyInt("$track/demux-h") ?: 0,
             rotation = mpvGetPropertyInt("$track/demux-rotation") ?: 0,
             hasVideoFilters = !mpvGetPropertyString("vf").isNullOrBlank(),
             glEsVersion = (activity.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager)
                 .deviceConfigurationInfo.reqGlEsVersion,
+            hasHardwareDecoder = HardwareDecoders.supports(codec),
         )
     }
 

@@ -6,7 +6,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DirectVideoPolicyTest {
-    private val uhdOnOldBox = DirectVideoCandidate("hevc", 3840, 2160, 0, hasVideoFilters = false, glEsVersion = 0x20000)
+    private val uhdOnOldBox = DirectVideoCandidate(
+        "hevc", 3840, 2160, 0, hasVideoFilters = false, glEsVersion = 0x20000, hasHardwareDecoder = true,
+    )
 
     @Test
     fun onlyLargeVideoOnOldGpus() {
@@ -21,6 +23,14 @@ class DirectVideoPolicyTest {
         assertFalse(DirectVideoPolicy.shouldUse(uhdOnOldBox.copy(rotation = 90)))
         assertFalse(DirectVideoPolicy.shouldUse(uhdOnOldBox.copy(hasVideoFilters = true)))
         assertFalse(DirectVideoPolicy.shouldUse(uhdOnOldBox.copy(codec = "mpeg2video")))
+        assertFalse(DirectVideoPolicy.shouldUse(uhdOnOldBox.copy(codec = "av1", hasHardwareDecoder = false)))
+    }
+
+    @Test
+    fun softwareDecodersAreToldByName() {
+        assertTrue(HardwareDecoders.isHardwareName("OMX.amlogic.hevc.decoder.awesome"))
+        assertFalse(HardwareDecoders.isHardwareName("OMX.google.h264.decoder"))
+        assertFalse(HardwareDecoders.isHardwareName("c2.android.av1.decoder"))
     }
 
     @Test

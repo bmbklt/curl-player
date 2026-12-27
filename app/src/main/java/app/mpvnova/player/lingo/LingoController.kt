@@ -17,6 +17,7 @@ import app.mpvnova.player.lingo.cast.CastDialog
 import app.mpvnova.player.lingo.settings.LingoSettings
 import app.mpvnova.player.lingo.speech.Pronouncer
 import app.mpvnova.player.lingo.store.LingoDb
+import app.mpvnova.player.lingo.launch.StreamLaunch
 import app.mpvnova.player.lingo.subtitle.SubtitleLineSource
 import app.mpvnova.player.lingo.subtitle.SubtitleSnapshot
 import app.mpvnova.player.lingo.subtitle.SubtitleText
@@ -43,6 +44,8 @@ import java.util.concurrent.Executors
  *  - MPVActivity: `internal val lingo = LingoController(this)`
  *  - MPVActivity.dispatchKeyEvent: `lingo.handleKey(ev)` before mpvNova's own key handling
  *  - MPVActivityLifecycle.startPlayerForFile: `lingo.onPlayerInitialized()` once libmpv is up
+ *  - applyNewIntentReplacement: `lingo.streamLaunch.applyHeaders(intent)` before another link opens
+ *  - handleMpvEndFile: `lingo.streamLaunch.onPlaybackEnded(...)` before the player closes itself
  *  - MPVActivity.onDestroy: `lingo.onDestroy()` before libmpv is destroyed
  *
  * Touch needs no hook: [PlayerTouch] listens on the player's full-screen container.
@@ -100,6 +103,9 @@ internal class LingoController(private val activity: MPVActivity) {
         currentSubtitles = { subtitles.snapshot },
     )
 
+    /** Headers and qualities from the app that opened the video. */
+    val streamLaunch = StreamLaunch(activity)
+
     private val refreshRate = RefreshRate(activity, enabled = { settings.matchFrameRate })
 
     private val playerEvents = object : MpvEventObserver {
@@ -140,6 +146,7 @@ internal class LingoController(private val activity: MPVActivity) {
         playerTouch.attach()
         directVideo.attach()
         refreshRate.attach()
+        streamLaunch.attach()
         addMpvObserver(playerEvents)
         activity.lifecycle.addObserver(lifecycleObserver)
     }
@@ -152,6 +159,7 @@ internal class LingoController(private val activity: MPVActivity) {
         playerTouch.detach()
         directVideo.detach()
         refreshRate.detach()
+        streamLaunch.detach()
         worker.shutdownNow()
         if (activity.isFinishing) saveFlow.syncIfWanted()
         saveFlow.onDestroy { if (dbLazy.isInitialized()) db.close() }

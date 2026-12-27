@@ -1,5 +1,6 @@
 package app.mpvnova.player.lingo.cast
 
+import app.mpvnova.player.lingo.launch.StreamHeaders
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -12,11 +13,14 @@ internal data class CastStream(
     val title: String?,
     val positionMs: Long,
     val subtitles: List<CastSubtitle> = emptyList(),
+    /** HTTP headers the link's server wants, see [StreamHeaders]. */
+    val headers: Map<String, String> = emptyMap(),
 ) {
     fun toJson(): JSONObject = JSONObject()
         .put("url", url)
         .put("title", title)
         .put("positionMs", positionMs)
+        .put("headers", JSONArray(StreamHeaders.flatten(headers)))
         .put("subtitles", JSONArray(subtitles.map {
             JSONObject().put("url", it.url).put("title", it.title).put("selected", it.selected)
         }))
@@ -30,6 +34,7 @@ internal data class CastStream(
             val url = json.optString("url")
             if (!CastLinks.canOpen(url)) return null
             val subtitles = json.optJSONArray("subtitles") ?: JSONArray()
+            val headers = json.optJSONArray("headers") ?: JSONArray()
             return CastStream(
                 url = url,
                 title = json.text("title"),
@@ -38,6 +43,7 @@ internal data class CastStream(
                     .mapNotNull { subtitles.optJSONObject(it) }
                     .filter { CastLinks.canOpen(it.optString("url")) }
                     .map { CastSubtitle(it.optString("url"), it.text("title"), it.optBoolean("selected")) },
+                headers = StreamHeaders.parse(Array(headers.length()) { headers.optString(it) }),
             )
         }
 

@@ -80,6 +80,7 @@ class ExternalPlayerActivity : Activity() {
             }
             source.categories?.forEach { addCategory(it) }
             copyAllowedExtras(source, this)
+            app.mpvnova.player.lingo.launch.LaunchExtras.copy(source, this) // Lingo
             putExtra(EXTRA_EXTERNAL_PLAYER_RESULT, true)
             caller?.let { putExtra(EXTRA_EXTERNAL_CALLER_PACKAGE, it) }
         }
@@ -247,6 +248,7 @@ class ExternalPlayerActivity : Activity() {
         return Intent(source.action ?: RESULT_INTENT).apply {
             data = source.data
             copyResultExtras(source, this)
+            app.mpvnova.player.lingo.launch.LaunchExtras.adaptResult(intent, this) // Lingo
         }
     }
 

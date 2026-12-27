@@ -16,6 +16,7 @@ internal fun MPVActivity.applyNewIntentReplacement(
     playbackSession.currentResumeSource = nextResumeSource
     prepareMediaTitleFromIntent(intent, filepath)
     parseIntentExtras(intent.extras)
+    lingo.streamLaunch.applyHeaders(intent)
 }
 
 internal fun MPVActivity.loadReplacementFile(sourceIntent: Intent, filepath: String) =
