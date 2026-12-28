@@ -29,7 +29,8 @@ class CastRelayTest {
     init {
         thread(isDaemon = true) {
             while (!app.isClosed) try {
-                app.accept().use(::answer)
+                // On Linux one more connection can still get in while the socket closes.
+                app.accept().use { if (!app.isClosed) answer(it) }
             } catch (_: IOException) {
                 // closed, or the relay hung up
             }
