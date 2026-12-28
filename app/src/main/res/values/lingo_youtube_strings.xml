@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<!-- English is the intended fallback for languages without a translation -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="lingo_youtube_title" translatable="false">YouTube</string>
     <string name="lingo_youtube_search_hint">Search YouTube or paste a link</string>
     <string name="lingo_youtube_clear">Clear</string>
