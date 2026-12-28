@@ -4,6 +4,8 @@ import android.content.Intent
 import android.util.Log
 import android.net.Uri
 import android.os.Bundle
+import app.mpvnova.player.lingo.youtube.EXTRA_LINGO_SOUND
+import app.mpvnova.player.lingo.youtube.addLingoSound
 import java.io.FileNotFoundException
 
 internal fun MPVActivity.prepareMediaTitleFromIntent(intent: Intent?, filepath: String?) {
@@ -119,6 +121,7 @@ internal fun MPVActivity.parseIntentExtras(extras: Bundle?) {
     if (launchExtras.getByte("decode_mode") == 2.toByte())
         addOnloadOption("hwdec", "no")
 
+    addLingoSound(launchExtras.getString(EXTRA_LINGO_SOUND))
     addIntentSubtitles(launchExtras)
     applyIntentStartPosition(launchExtras)
     parseSkipSegments(launchExtras)

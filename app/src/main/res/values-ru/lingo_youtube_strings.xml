@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lingo_youtube_search_hint">Поиск на YouTube или ссылка</string>
+    <string name="lingo_youtube_clear">Очистить</string>
+    <string name="lingo_youtube_remove">Убрать из истории</string>
+    <string name="lingo_youtube_quality">Качество видео</string>
+    <string name="lingo_youtube_searches">Недавние запросы</string>
+    <string name="lingo_youtube_watched">Недавно смотрели</string>
+    <string name="lingo_youtube_empty">Найдите видео и смотрите без рекламы. Слова из субтитров сохраняются как обычно.</string>
+    <string name="lingo_youtube_loading">Ищем…</string>
+    <string name="lingo_youtube_nothing">Ничего не нашлось</string>
+    <string name="lingo_youtube_opening">Открываем…</string>
+    <string name="lingo_youtube_live">Эфир</string>
+    <string name="lingo_youtube_no_subtitles">У этого видео нет субтитров на языке, который вы учите</string>
+    <string name="lingo_youtube_subtitles_failed">YouTube не отдал субтитры. Откройте видео ещё раз позже</string>
+    <string name="lingo_youtube_error_network">Нет связи с YouTube. Нажмите, чтобы повторить</string>
+    <string name="lingo_youtube_error_blocked">YouTube временно не отвечает на запросы из этой сети. Попробуйте позже или через другую сеть</string>
+    <string name="lingo_youtube_error_age">У видео возрастное ограничение, без аккаунта его не открыть</string>
+    <string name="lingo_youtube_error_unavailable">Видео недоступно</string>
+    <string name="lingo_youtube_error_changed">На YouTube что-то изменилось. Скорее всего, нужно обновить Curl Player</string>
+</resources>

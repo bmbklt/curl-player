@@ -74,6 +74,7 @@ internal object ShellSettingsHost {
         focusSettingsCategory: SettingsCategory? = null,
     ): Fragment = when (section) {
         MainSection.RECENT -> ShellPaneRecentFragment()
+        MainSection.YOUTUBE -> app.mpvnova.player.lingo.youtube.YouTubeFragment()
         MainSection.STORAGE -> ShellPaneStorageFragment()
         MainSection.NETWORK -> ShellPaneNetworkFragment()
         MainSection.OPEN_URL -> ShellPaneOpenUrlFragment()

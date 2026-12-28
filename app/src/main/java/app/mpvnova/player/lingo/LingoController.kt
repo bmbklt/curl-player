@@ -32,6 +32,7 @@ import app.mpvnova.player.lingo.translate.providers.MlKitTranslator
 import app.mpvnova.player.lingo.ui.WordSelection
 import app.mpvnova.player.lingo.video.DirectVideo
 import app.mpvnova.player.lingo.video.RefreshRate
+import app.mpvnova.player.lingo.youtube.EXTRA_LINGO_SOUND
 import app.mpvnova.player.mpvSetPropertyAsync
 import app.mpvnova.player.removeMpvObserver
 import java.util.concurrent.ExecutorService
@@ -190,8 +191,13 @@ internal class LingoController(private val activity: MPVActivity) {
         if (!AnkiDroidExporter.open(activity)) offerAnkiInstall()
     }
 
-    /** "Play on TV" is for devices in the hand; a TV is where streams go. */
-    fun isCastButtonAvailable(): Boolean = !activity.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+    /**
+     * "Play on TV" is for devices in the hand; a TV is where streams go. It sends one link, and
+     * YouTube's sound has its own.
+     */
+    fun isCastButtonAvailable(): Boolean =
+        !activity.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) &&
+            !activity.intent.hasExtra(EXTRA_LINGO_SOUND)
 
     fun openCast() {
         wordMode.cancel()

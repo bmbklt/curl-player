@@ -28,6 +28,7 @@ internal class MpvNovaApplication : Application() {
             migratePreferredSubtitleOptIn()
         }
         app.mpvnova.player.lingo.cast.CastReceiver.install(this) // Lingo
+        app.mpvnova.player.lingo.youtube.YouTubeTab.install(this) // Lingo
         val appContext = applicationContext
         Thread(
             {

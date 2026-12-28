@@ -106,6 +106,17 @@ lingo/
     TorrentActivity.kt      progress panel; starts TorrServe if needed, opens the player, answers the calling app
     TorrentChoice.kt        which file is the wanted episode (DDD extras, S01E02 marks, plain numbers), else asks
     TorrServer.kt           HTTP client
+  youtube/                  "YouTube" tab on phones and tablets (hidden on TVs): search, history, videos without ads
+    YouTubeFragment.kt      the tab; YouTubeAdapter.kt, Thumbnails.kt: its list
+    YouTube.kt              search and links through NewPipe Extractor (no account, no key). One subtitle track in the
+                            language being learned (the "no language" setting): written by people, else automatic
+    YouTubeHttp.kt          the extractor's network side
+    HlsManifest.kt          picks one quality and the original sound; the whole list takes FFmpeg 8-12 s to open,
+                            the two links under 1 s
+    Captions.kt             YouTube's captions as SubRip; automatic ones are put together again into sentences
+    YouTubeHistory.kt       searches, watched videos and positions, on the device only (prefs "lingo_youtube")
+    YouTubePlayback.kt      opens the player for an answer, like another app would, so the links (dead within hours)
+                            stay out of "Recent"; the sound goes in as mpv's `audio-files`
   PlaybackDebugLog.kt       debug builds: logs the launching intent and mpv's subtitle tracks (tag LingoLaunch)
   subtitle/ExternalSubtitleLabel.kt
                             title + language for subtitles other apps pass ("subs" / "subs.name"); hook in
@@ -144,6 +155,7 @@ Rules that keep the multi-language path open:
 | 5c | Phone/tablet polish | Centre play/pause button, double-tap previous/next line (replay the current line when well into it, 10 s seeks without subtitles), names for subtitles from other apps, launch debug log. Tested in the emulator; subtitle names confirmed on the tablet. Series from other apps: subtitles arrive per episode in its playlist, now picked up. Pronunciation button (touch) | ~3M |
 | 5d | Pronunciation and richer cards | Speaker button in the translation panel (touch); series from other apps get their per-episode subtitles; Russian-letter transcription; cards with WooordHunt US + UK audio (Google voice fallback) and a Transcription field; deck «Колодочка»; show and episode tags; app renamed "Curl Player" with a "Курл плеер" icon. All confirmed on the tablet | ~3M |
 | 5e | Play on TV | Built and tested between two emulators (Android 12 phone, Android 9 as the TV): first-time question, known phone, film already playing, screen off, reboot, settings. Works from a real phone to the Mi Box with HDRezka. Streams from a server on the phone itself (LampaX) go through CastRelay: tested in the emulator, still to do with LampaX on the real phone. Not covered: files on the phone and network shares | |
+| 5f | YouTube on phones | Tab with search, history, quality; subtitles and word lookup as in any video. Tested in the emulator over the home network; still to do: a real phone on mobile data. Not covered: "Share" from the YouTube app (a pasted link works), "Play on TV" | 2-4M |
 | 6 | (later) official Google / DeepL / offline Wiktionary providers, more languages, reverse direction | Configure and go | ~1M each |
 | 7 | Curl Cards: private Telegram Mini App + bot on a private server for reviewing saved words; AnkiDroid stays as the local copy | Phase 1 built (server, bot, second destination in the player); phase 2 done, confirmed in Telegram (Mini App: review with FSRS, three styles, Wooordhunt view); phase 3 runs on the server, to be confirmed in Telegram (reminders, streak, word list, show filter, backups), see cards/PLAN.md | ~10–13M |
 
@@ -152,6 +164,10 @@ Rules that keep the multi-language path open:
 - **Remote key clashes:** mpvNova already uses the D-pad heavily (`MPVActivityDpad*.kt`). Long-press OK is the first choice; Down while paused is the fallback.
 - **AnkiDroid on TV:** the AnkiWeb login needs text entry. Use `adb shell input text`.
 - **Picture-based subtitles** (PGS/VobSub) carry no text, so lookup won't work. Text subtitles (SRT/ASS) are needed.
+- **YouTube changes often** and its terms don't allow this use. When videos stop opening, first try a newer NewPipe
+  Extractor (`app/lingo.gradle`). Captions have a strict limit per home network (HTTP 429 after a few dozen requests,
+  gone within the hour): never ask for more than needed, they are kept in `files/youtube-subtitles`.
+- **Licence:** NewPipe Extractor is GPL-3.0-or-later, so published APKs that contain it are under the GPL too.
 - **Upstream moves fast:** frequent releases. Keep hooks small and rebase regularly.
 
 ## Rebasing on upstream

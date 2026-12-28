@@ -51,6 +51,7 @@ object StartupTabPreference {
 
 enum class StartupTabTarget(val prefValue: String) {
     RECENT("recent"),
+    YOUTUBE("youtube"), // Lingo
     STORAGE("storage"),
     NETWORK("network"),
     OPEN_URL("open_url"),

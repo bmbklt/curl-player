@@ -2,6 +2,7 @@ package app.mpvnova.player
 
 enum class MainSection(val prefValue: String) {
     RECENT("recent"),
+    YOUTUBE("youtube"), // Lingo
     STORAGE("storage"),
     NETWORK("network"),
     OPEN_URL("open_url"),
@@ -10,6 +11,7 @@ enum class MainSection(val prefValue: String) {
     companion object {
         fun fromStartupTarget(target: StartupTabTarget): MainSection = when (target) {
             StartupTabTarget.RECENT -> RECENT
+            StartupTabTarget.YOUTUBE -> YOUTUBE
             StartupTabTarget.STORAGE -> STORAGE
             StartupTabTarget.NETWORK -> NETWORK
             StartupTabTarget.OPEN_URL -> OPEN_URL

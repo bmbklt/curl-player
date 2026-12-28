@@ -70,7 +70,24 @@ tasks.register('printCurlVersion') {
     doLast { println version }
 }
 
+// NewPipe Extractor is only published on JitPack; nothing else may come from there.
+repositories {
+    maven {
+        url = 'https://jitpack.io'
+        content { includeGroupAndSubgroups 'com.github.TeamNewPipe' }
+    }
+}
+
+// The "nio" flavour below replaces upstream's plain one: the extractor needs it on older Androids.
+configurations.named('coreLibraryDesugaring') {
+    exclude group: 'com.android.tools', module: 'desugar_jdk_libs'
+}
+
 dependencies {
+    // YouTube search and streams (lingo/youtube). GPL-3.0-or-later. When YouTube stops working,
+    // a newer version is the first thing to try: https://github.com/TeamNewPipe/NewPipeExtractor/releases
+    implementation 'com.github.TeamNewPipe:NewPipeExtractor:v0.27.2'
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs_nio:2.1.5'
     // Offline translation fallback (on-device models, downloaded per language).
     implementation 'com.google.mlkit:translate:17.0.3'
     // Real org.json for JVM unit tests (android.jar only has stubs).

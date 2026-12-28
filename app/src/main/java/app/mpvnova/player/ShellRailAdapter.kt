@@ -113,11 +113,12 @@ internal object ShellMainCatalog {
 
     val entries: List<MainDescriptor> = listOf(
         MainDescriptor(MainSection.RECENT, R.string.shell_nav_recent, R.drawable.ic_rail_recent),
+        MainDescriptor(MainSection.YOUTUBE, R.string.lingo_youtube_title, R.drawable.lingo_ic_rail_youtube),
         MainDescriptor(MainSection.STORAGE, R.string.shell_nav_storage, R.drawable.ic_rail_storage),
         MainDescriptor(MainSection.NETWORK, R.string.shell_nav_network, R.drawable.ic_rail_network),
         MainDescriptor(MainSection.OPEN_URL, R.string.shell_nav_open_url, R.drawable.ic_rail_open_url),
         MainDescriptor(MainSection.SETTINGS, R.string.shell_nav_settings, R.drawable.ic_rail_settings),
-    )
+    ).filter { it.section != MainSection.YOUTUBE || app.mpvnova.player.lingo.youtube.YouTubeTab.isAvailable } // Lingo
 }
 
 internal sealed interface ShellRailRow {

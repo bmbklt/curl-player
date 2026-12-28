@@ -439,6 +439,7 @@ class MainActivity :
         if (shellState.focusZone == FocusZone.PANE && currentStorage?.clearActiveSearchIfAny() == true) {
             return
         }
+        if ((currentPaneFragment() as? app.mpvnova.player.lingo.youtube.YouTubeFragment)?.goBack() == true) return
         val transition = ShellNavigationState.onKey(shellState, ShellNavAction.BACK)
         when (transition.effect) {
             ShellEffect.ExitApp -> finish()

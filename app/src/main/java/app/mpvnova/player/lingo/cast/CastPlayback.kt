@@ -16,7 +16,7 @@ import app.mpvnova.player.RecentOrigin
 import app.mpvnova.player.finishWithResult
 import app.mpvnova.player.lingo.launch.StreamHeaders
 
-/** Marks streams from a phone: the subtitles chosen there win over the TV's own rules. */
+/** Marks streams from a phone and YouTube videos: the subtitles chosen there win over the player's own rules. */
 internal const val EXTRA_LINGO_CAST = "app.mpvnova.player.lingo.CAST"
 
 /** Opens the player on the TV for a stream sent by a phone. */

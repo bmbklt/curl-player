@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lingo_youtube_title" translatable="false">YouTube</string>
+    <string name="lingo_youtube_search_hint">Search YouTube or paste a link</string>
+    <string name="lingo_youtube_clear">Clear</string>
+    <string name="lingo_youtube_remove">Remove from history</string>
+    <string name="lingo_youtube_quality">Video quality</string>
+    <string name="lingo_youtube_quality_value" translatable="false">%1$dp</string>
+    <string name="lingo_youtube_searches">Recent searches</string>
+    <string name="lingo_youtube_watched">Recently watched</string>
+    <string name="lingo_youtube_empty">Find a video to watch without ads. Words from its subtitles can be saved as usual.</string>
+    <string name="lingo_youtube_loading">Searching…</string>
+    <string name="lingo_youtube_nothing">Nothing found</string>
+    <string name="lingo_youtube_opening">Opening…</string>
+    <string name="lingo_youtube_live">Live</string>
+    <string name="lingo_youtube_no_subtitles">This video has no subtitles in the language you are learning</string>
+    <string name="lingo_youtube_subtitles_failed">YouTube didn\'t give the subtitles. Open the video again later</string>
+    <string name="lingo_youtube_error_network">No connection to YouTube. Tap to try again</string>
+    <string name="lingo_youtube_error_blocked">YouTube is refusing requests from this network for now. Try later or over another network</string>
+    <string name="lingo_youtube_error_age">This video has an age limit and needs an account</string>
+    <string name="lingo_youtube_error_unavailable">This video isn\'t available</string>
+    <string name="lingo_youtube_error_changed">YouTube has changed something. Curl Player probably needs an update</string>
+</resources>
