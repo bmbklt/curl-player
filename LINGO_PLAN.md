@@ -114,6 +114,9 @@ lingo/
     HlsManifest.kt          picks one quality and the original sound; the whole list takes FFmpeg 8-12 s to open,
                             the two links under 1 s
     Captions.kt             YouTube's captions as SubRip; automatic ones are put together again into sentences
+    CaptionFiles.kt         downloads captions once and keeps them; CaptionPause.kt: after a refusal (HTTP 429) nobody
+                            asks again for 5, 10, 20, 40, then 60 min, separately for each network
+    LateSubtitles.kt        captions that didn't come at the start: asks again during the video and adds them
     YouTubeHistory.kt       searches, watched videos and positions, on the device only (prefs "lingo_youtube")
     YouTubePlayback.kt      opens the player for an answer, like another app would, so the links (dead within hours)
                             stay out of "Recent"; the sound goes in as mpv's `audio-files`
@@ -166,7 +169,8 @@ Rules that keep the multi-language path open:
 - **Picture-based subtitles** (PGS/VobSub) carry no text, so lookup won't work. Text subtitles (SRT/ASS) are needed.
 - **YouTube changes often** and its terms don't allow this use. When videos stop opening, first try a newer NewPipe
   Extractor (`app/lingo.gradle`). Captions have a strict limit per home network (HTTP 429 after a few dozen requests,
-  gone within the hour): never ask for more than needed, they are kept in `files/youtube-subtitles`.
+  gone some time later): never ask for more than needed, they are kept in `files/youtube-subtitles`. Testing
+  uses up the same limit as the phones at home.
 - **Licence:** NewPipe Extractor is GPL-3.0-or-later, so published APKs that contain it are under the GPL too.
 - **Upstream moves fast:** frequent releases. Keep hooks small and rebase regularly.
 

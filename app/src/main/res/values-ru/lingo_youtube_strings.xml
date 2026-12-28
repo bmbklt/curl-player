@@ -12,7 +12,9 @@
     <string name="lingo_youtube_opening">Открываем…</string>
     <string name="lingo_youtube_live">Эфир</string>
     <string name="lingo_youtube_no_subtitles">У этого видео нет субтитров на языке, который вы учите</string>
-    <string name="lingo_youtube_subtitles_failed">YouTube не отдал субтитры. Откройте видео ещё раз позже</string>
+    <string name="lingo_youtube_subtitles_failed">Субтитры не загрузились, попробуем ещё раз</string>
+    <string name="lingo_youtube_subtitles_limited">YouTube ограничил субтитры. Повторим через %d мин</string>
+    <string name="lingo_youtube_subtitles_added">Субтитры добавлены</string>
     <string name="lingo_youtube_error_network">Нет связи с YouTube. Нажмите, чтобы повторить</string>
     <string name="lingo_youtube_error_blocked">YouTube временно не отвечает на запросы из этой сети. Попробуйте позже или через другую сеть</string>
     <string name="lingo_youtube_error_age">У видео возрастное ограничение, без аккаунта его не открыть</string>

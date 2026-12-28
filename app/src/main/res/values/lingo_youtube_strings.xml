@@ -14,7 +14,9 @@
     <string name="lingo_youtube_opening">Opening…</string>
     <string name="lingo_youtube_live">Live</string>
     <string name="lingo_youtube_no_subtitles">This video has no subtitles in the language you are learning</string>
-    <string name="lingo_youtube_subtitles_failed">YouTube didn\'t give the subtitles. Open the video again later</string>
+    <string name="lingo_youtube_subtitles_failed">The subtitles didn\'t load, we\'ll try again</string>
+    <string name="lingo_youtube_subtitles_limited">YouTube is limiting subtitles. Next try in %d min</string>
+    <string name="lingo_youtube_subtitles_added">Subtitles added</string>
     <string name="lingo_youtube_error_network">No connection to YouTube. Tap to try again</string>
     <string name="lingo_youtube_error_blocked">YouTube is refusing requests from this network for now. Try later or over another network</string>
     <string name="lingo_youtube_error_age">This video has an age limit and needs an account</string>

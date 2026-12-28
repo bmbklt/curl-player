@@ -30,7 +30,6 @@ import org.schabi.newpipe.extractor.exceptions.AgeRestrictedContentException
 import org.schabi.newpipe.extractor.exceptions.ContentNotAvailableException
 import org.schabi.newpipe.extractor.exceptions.ReCaptchaException
 import org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException
-import java.io.File
 import java.io.IOException
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -76,7 +75,7 @@ internal class YouTubeFragment : Fragment(R.layout.lingo_pane_youtube), ShellFoc
         val context = requireContext().applicationContext
         history = YouTubeHistory(context.getSharedPreferences(YouTubeHistory.FILE, Context.MODE_PRIVATE))
         youTube = lazy {
-            YouTube(LingoSettings(context).fallbackSourceLanguage, File(context.filesDir, "youtube-subtitles"))
+            YouTube(LingoSettings(context).fallbackSourceLanguage, CaptionFiles.of(context))
         }
         worker = Executors.newCachedThreadPool()
         // Android may have closed this screen during the video.
@@ -217,10 +216,10 @@ internal class YouTubeFragment : Fragment(R.layout.lingo_pane_youtube), ShellFoc
         val position = history.position(playable.video.id)
         current = playable.video
         history.save(playable.video, position)
-        when (playable.subtitles) {
+        when (val subtitles = playable.subtitles) {
             is SubtitleResult.Ready -> Unit
-            SubtitleResult.Missing -> toast(R.string.lingo_youtube_no_subtitles)
-            SubtitleResult.Failed -> toast(R.string.lingo_youtube_subtitles_failed)
+            SubtitleResult.Missing -> toast(getString(R.string.lingo_youtube_no_subtitles))
+            is SubtitleResult.Later -> toast(laterMessage(subtitles.waitMs))
         }
         player.launch(YouTubePlayback.intent(requireContext(), playable, position))
     }
@@ -235,7 +234,7 @@ internal class YouTubeFragment : Fragment(R.layout.lingo_pane_youtube), ShellFoc
 
     private fun fail(error: Throwable) {
         current = null
-        toast(message(error))
+        toast(getString(message(error)))
     }
 
     private fun chooseQuality() {
@@ -301,7 +300,13 @@ internal class YouTubeFragment : Fragment(R.layout.lingo_pane_youtube), ShellFoc
         }
     }
 
-    private fun toast(text: Int) = Toast.makeText(requireContext(), text, Toast.LENGTH_LONG).show()
+    private fun laterMessage(waitMs: Long): String {
+        if (waitMs == 0L) return getString(R.string.lingo_youtube_subtitles_failed)
+        val minutes = (waitMs + MINUTE_MS - 1) / MINUTE_MS
+        return getString(R.string.lingo_youtube_subtitles_limited, minutes.toInt())
+    }
+
+    private fun toast(text: String) = Toast.makeText(requireContext(), text, Toast.LENGTH_LONG).show()
 
     /** [job] in the background, then [done] here unless the screen is gone. */
     private fun <T> work(job: () -> T, done: (Result<T>) -> Unit) {
@@ -317,6 +322,7 @@ internal class YouTubeFragment : Fragment(R.layout.lingo_pane_youtube), ShellFoc
         const val KEY_QUALITY = "youtube_quality"
         const val DEFAULT_QUALITY = 1080
         const val LOAD_AHEAD = 4
+        const val MINUTE_MS = 60_000L
         const val COMPACT_PADDING_DP = 12
         const val SIDE_PADDING_DP = 24
         const val TOP_PADDING_DP = 22

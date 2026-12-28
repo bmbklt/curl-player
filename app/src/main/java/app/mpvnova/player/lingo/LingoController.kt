@@ -33,6 +33,7 @@ import app.mpvnova.player.lingo.ui.WordSelection
 import app.mpvnova.player.lingo.video.DirectVideo
 import app.mpvnova.player.lingo.video.RefreshRate
 import app.mpvnova.player.lingo.youtube.EXTRA_LINGO_SOUND
+import app.mpvnova.player.lingo.youtube.LateSubtitles
 import app.mpvnova.player.mpvSetPropertyAsync
 import app.mpvnova.player.removeMpvObserver
 import java.util.concurrent.ExecutorService
@@ -109,6 +110,8 @@ internal class LingoController(private val activity: MPVActivity) {
 
     private val refreshRate = RefreshRate(activity, enabled = { settings.matchFrameRate })
 
+    private val lateSubtitles = LateSubtitles(activity)
+
     private val playerEvents = object : MpvEventObserver {
         override fun eventProperty(property: String) = Unit
         override fun eventProperty(property: String, value: Long) = Unit
@@ -148,6 +151,7 @@ internal class LingoController(private val activity: MPVActivity) {
         directVideo.attach()
         refreshRate.attach()
         streamLaunch.attach()
+        lateSubtitles.attach()
         addMpvObserver(playerEvents)
         activity.lifecycle.addObserver(lifecycleObserver)
     }
@@ -161,6 +165,7 @@ internal class LingoController(private val activity: MPVActivity) {
         directVideo.detach()
         refreshRate.detach()
         streamLaunch.detach()
+        lateSubtitles.detach()
         worker.shutdownNow()
         if (activity.isFinishing) saveFlow.syncIfWanted()
         saveFlow.onDestroy { if (dbLazy.isInitialized()) db.close() }

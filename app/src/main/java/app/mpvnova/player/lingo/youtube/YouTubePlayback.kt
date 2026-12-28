@@ -32,6 +32,9 @@ internal object YouTubePlayback {
                 putExtra("subs.enable", arrayOf(uri))
                 putExtra(EXTRA_LINGO_CAST, true)
             }
+            (playable.subtitles as? SubtitleResult.Later)?.let {
+                putExtra(EXTRA_LINGO_LATE_SUBTITLES, it.track.toBundle())
+            }
         }
 
     /** Null when the player didn't say (it was killed, or the video never opened). */
