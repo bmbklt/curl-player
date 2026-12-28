@@ -43,7 +43,8 @@ lingo/
     providers/
       GoogleWebTranslator.kt  unofficial translate.googleapis.com endpoint (client=gtx), no key; is both a
                             Dictionary and a Translator. Needs a non-"Dalvik" User-Agent (else 302 to a block page)
-      MlKitTranslator.kt    offline fallback, models downloaded per language on demand
+      OfflineTranslator.kt  offline fallback, private builds only: MlKitTranslator.kt in app/src/offline, nothing in
+                            app/src/noOffline (switch: `lingo.offlineTranslation`, app/lingo.gradle)
       GoogleCloudTranslator.kt / DeepLTranslator.kt  later, if the unofficial endpoint breaks
   morph/
     WordForms.kt            per-language forms; EnglishForms = irregular verbs table (base form, forms to display)
@@ -171,7 +172,9 @@ Rules that keep the multi-language path open:
   Extractor (`app/lingo.gradle`). Captions have a strict limit per home network (HTTP 429 after a few dozen requests,
   gone some time later): never ask for more than needed, they are kept in `files/youtube-subtitles`. Testing
   uses up the same limit as the phones at home.
-- **Licence:** NewPipe Extractor is GPL-3.0-or-later, so published APKs that contain it are under the GPL too.
+- **Licence:** FFmpeg, mpv and NewPipe Extractor are GPL, so published APKs are GPL-3.0-or-later as a whole: no closed
+  source library may be in them. ML Kit was, up to 0.1.5; now only private builds have it. New libraries also go into
+  `app/src/main/assets/licenses/THIRD_PARTY_LICENSES.txt`.
 - **Upstream moves fast:** frequent releases. Keep hooks small and rebase regularly.
 
 ## Rebasing on upstream

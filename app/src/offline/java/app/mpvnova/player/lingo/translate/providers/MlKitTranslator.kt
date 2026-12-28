@@ -2,7 +2,6 @@ package app.mpvnova.player.lingo.translate.providers
 
 import app.mpvnova.player.lingo.translate.LanguagePair
 import app.mpvnova.player.lingo.translate.TranslationUnavailableException
-import app.mpvnova.player.lingo.translate.Translator
 import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.nl.translate.TranslateLanguage
 import com.google.mlkit.nl.translate.Translation
@@ -17,7 +16,7 @@ import com.google.mlkit.nl.translate.Translator as MlKitClient
  * Google ML Kit on-device translation: the offline fallback. One translation per text,
  * no alternatives. Each language needs a ~30 MB model, downloaded once ([prefetch]).
  */
-class MlKitTranslator : Translator {
+internal class MlKitTranslator : OfflineTranslator {
 
     override val id = "mlkit"
     override val offline = true
@@ -42,12 +41,11 @@ class MlKitTranslator : Translator {
         throw TranslationUnavailableException("ML Kit: ${(failure.cause ?: failure).message}", failure)
     }
 
-    /** Starts downloading the models for [pair] in the background (no-op if present). */
-    fun prefetch(pair: LanguagePair) {
+    override fun prefetch(pair: LanguagePair) {
         runCatching { client(pair).downloadModelIfNeeded() }
     }
 
-    fun close() {
+    override fun close() {
         clients.values.forEach { it.close() }
         clients.clear()
     }

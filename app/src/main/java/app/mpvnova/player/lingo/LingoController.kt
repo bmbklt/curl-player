@@ -28,7 +28,7 @@ import app.mpvnova.player.lingo.translate.LanguagePair
 import app.mpvnova.player.lingo.translate.LookupRequest
 import app.mpvnova.player.lingo.translate.LookupService
 import app.mpvnova.player.lingo.translate.providers.GoogleWebTranslator
-import app.mpvnova.player.lingo.translate.providers.MlKitTranslator
+import app.mpvnova.player.lingo.translate.providers.OfflineTranslation
 import app.mpvnova.player.lingo.ui.WordSelection
 import app.mpvnova.player.lingo.video.DirectVideo
 import app.mpvnova.player.lingo.video.RefreshRate
@@ -71,7 +71,8 @@ internal class LingoController(private val activity: MPVActivity) {
     private val db by dbLazy
     private val saveFlow: SaveFlow =
         SaveFlow(activity, dbLazy, lazy { settings }, ::offerAnkiInstall) { wordMode.showNote(it) }
-    private val mlKit by lazy { MlKitTranslator() }
+    /** Null in published builds. */
+    private val offlineTranslator by lazy { OfflineTranslation.create() }
     private val pronouncerLazy = lazy { Pronouncer(activity) }
     private val pronouncer by pronouncerLazy
     private val worker: ExecutorService by lazy { Executors.newFixedThreadPool(LOOKUP_THREADS) }
@@ -81,7 +82,7 @@ internal class LingoController(private val activity: MPVActivity) {
         val google = GoogleWebTranslator()
         LookupService(
             dictionaries = listOf(google),
-            translators = if (settings.offlineFallback) listOf(google, mlKit) else listOf(google),
+            translators = listOfNotNull(google, offlineTranslator.takeIf { settings.offlineFallback }),
             cache = db,
             worker = worker,
             deliver = { activity.runOnUiThread(it) },
@@ -169,7 +170,7 @@ internal class LingoController(private val activity: MPVActivity) {
         worker.shutdownNow()
         if (activity.isFinishing) saveFlow.syncIfWanted()
         saveFlow.onDestroy { if (dbLazy.isInitialized()) db.close() }
-        mlKit.close()
+        offlineTranslator?.close()
         if (pronouncerLazy.isInitialized()) pronouncer.shutdown()
         activity.lifecycle.removeObserver(lifecycleObserver)
         removeMpvObserver(playerEvents)
@@ -226,7 +227,7 @@ internal class LingoController(private val activity: MPVActivity) {
         )
         if (BuildConfig.DEBUG) Log.d(TAG, "lookup ${pair.key} \"${request.selection}\" in \"${request.line}\"")
         // Keep the offline fallback ready for this pair (no-op once downloaded).
-        if (settings.offlineFallback) worker.execute { mlKit.prefetch(pair) }
+        if (settings.offlineFallback) worker.execute { offlineTranslator?.prefetch(pair) }
         currentLookup = lookupService.lookup(request) { result ->
             if (BuildConfig.DEBUG) {
                 Log.d(TAG, "result entry=${result.entryState} ${result.entry} line=${result.lineState} " +

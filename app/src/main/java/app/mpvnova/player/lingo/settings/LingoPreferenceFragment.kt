@@ -23,6 +23,7 @@ import app.mpvnova.player.lingo.cast.CastReceiver
 import app.mpvnova.player.lingo.store.LearningStore
 import app.mpvnova.player.lingo.store.LingoDb
 import app.mpvnova.player.lingo.store.SavedTerm
+import app.mpvnova.player.lingo.translate.providers.OfflineTranslation
 import app.mpvnova.player.preferences.SettingsChoiceItem
 import app.mpvnova.player.preferences.StyledPreferenceFragment
 import app.mpvnova.player.preferences.showSettingsChoiceDialog
@@ -55,6 +56,7 @@ class LingoPreferenceFragment : StyledPreferenceFragment(R.xml.pref_lingo) {
     }
 
     override fun onPreferencesLoaded() {
+        findPreference<Preference>(LingoSettings.KEY_OFFLINE_FALLBACK)?.isVisible = OfflineTranslation.IS_AVAILABLE
         languageList(LingoSettings.KEY_TARGET_LANGUAGE)
         languageList(LingoSettings.KEY_FALLBACK_SOURCE)?.summaryProvider =
             Preference.SummaryProvider<ListPreference> { getString(R.string.lingo_pref_source_summary, it.entry) }

@@ -16,6 +16,12 @@ def (curlMajor, curlMinor, curlPatch) = curlVersion.tokenize('.')*.toInteger()
 // external player. It replaces upstream mpvNova on the device; don't publish it.
 def asMpvNova = project.hasProperty('asMpvNova')
 
+// Translation without internet (Google ML Kit), for private builds only: ML Kit is closed source, and
+// the app contains GPL code (FFmpeg, mpv, NewPipe Extractor), so an APK with both must not be published.
+// Turned on by lingo.offlineTranslation=true in local.properties; -PofflineTranslation=false wins over it.
+def offlineTranslation = (project.findProperty('offlineTranslation')
+        ?: lingoLocal.getProperty('lingo.offlineTranslation', 'false')).toString().toBoolean()
+
 android {
     defaultConfig {
         // Own app ID so the fork installs next to upstream mpvNova.
@@ -49,6 +55,7 @@ android {
     // build; drawn by src/lingo/make_icons.py. App names and TV banners stay per build type
     // in src/debug and src/release.
     sourceSets {
+        main.kotlin.srcDirs += offlineTranslation ? 'src/offline/java' : 'src/noOffline/java'
         debug.res.srcDirs += 'src/lingo/res'
         release.res.srcDirs += 'src/lingo/res'
     }
@@ -57,6 +64,9 @@ android {
 // The files of a GitHub release. The updater looks for these names (AppUpdateVersioning.kt).
 tasks.register('prepareCurlRelease', Sync) {
     dependsOn 'assembleDefaultRelease'
+    if (offlineTranslation) {
+        doFirst { throw new GradleException('Offline translation must not be published: add -PofflineTranslation=false') }
+    }
     from(layout.buildDirectory.dir('outputs/apk/default/release')) {
         include 'app-default-arm64-v8a-release.apk', 'app-default-armeabi-v7a-release.apk', 'app-default-universal-release.apk'
         rename { name -> name.replace('app-default-', 'curl-player-').replace('-release', '') }
@@ -88,8 +98,10 @@ dependencies {
     // a newer version is the first thing to try: https://github.com/TeamNewPipe/NewPipeExtractor/releases
     implementation 'com.github.TeamNewPipe:NewPipeExtractor:v0.27.2'
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs_nio:2.1.5'
-    // Offline translation fallback (on-device models, downloaded per language).
-    implementation 'com.google.mlkit:translate:17.0.3'
+    if (offlineTranslation) {
+        // On-device models, downloaded per language.
+        implementation 'com.google.mlkit:translate:17.0.3'
+    }
     // Real org.json for JVM unit tests (android.jar only has stubs).
     testImplementation 'org.json:json:20261213'
 }

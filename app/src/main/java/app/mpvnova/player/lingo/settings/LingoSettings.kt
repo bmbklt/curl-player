@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import app.mpvnova.player.BuildConfig
+import app.mpvnova.player.lingo.translate.providers.OfflineTranslation
 
 /**
  * Lingo preferences, kept in their own file ([FILE]) so they never mix with upstream settings.
@@ -31,8 +32,9 @@ class LingoSettings(context: Context) {
     /** Pronunciation in the learner's alphabet where a transcriber exists ("hello" [хэло́у]). */
     val nativeTranscription: Boolean get() = prefs.getBoolean(KEY_NATIVE_TRANSCRIPTION, true)
 
-    /** Use ML Kit (models downloaded per language) when online translation fails. */
-    val offlineFallback: Boolean get() = prefs.getBoolean(KEY_OFFLINE_FALLBACK, true)
+    /** Translate on the device when online translation fails; only in builds that can. */
+    val offlineFallback: Boolean
+        get() = OfflineTranslation.IS_AVAILABLE && prefs.getBoolean(KEY_OFFLINE_FALLBACK, true)
 
     /** Play 4K without the GPU where the GPU is too slow for it (see DirectVideo). */
     val directVideo: Boolean get() = prefs.getBoolean(KEY_DIRECT_VIDEO, true)

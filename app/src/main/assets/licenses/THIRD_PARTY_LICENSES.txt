@@ -1,17 +1,26 @@
-mpvNova Open-Source Licenses & Third-Party Notices
+Curl Player Open-Source Licenses & Third-Party Notices
+
+Curl Player is a modified version of mpvNova (https://github.com/Laskco/mpvNova).
 
 Combined Application License
 ----------------------------
 mpvNova's Android application code is licensed under the MIT License
 (based on mpv-android). Because the distributed APK bundles FFmpeg built
 with --enable-gpl --enable-version3 alongside GPL/LGPL native libraries,
-the combined mpvNova application is distributed under the GNU General
-Public License, version 3 or later (GPL-3.0-or-later).
+and NewPipe Extractor, the combined application is distributed under the
+GNU General Public License, version 3 or later (GPL-3.0-or-later).
 
 Corresponding Source Code
 -------------------------
-App source, native build scripts, and patches:
+App source, native build scripts, and patches (each release is the tag
+"v" + its version):
+  https://github.com/bmbklt/curl-player
+The original mpvNova:
   https://github.com/Laskco/mpvNova
+Unmodified NewPipe Extractor 0.27.2 source (GPL-3.0-or-later):
+  https://github.com/TeamNewPipe/NewPipeExtractor/tree/v0.27.2
+Unmodified Rhino 1.8.1 source (MPL-2.0):
+  https://github.com/mozilla/rhino/tree/Rhino1_8_1_Release
 Custom libass fork:
   https://github.com/Laskco/mpvNova-libass
 Unmodified anitomy-ng 1.0.10 source (MPL-2.0):
@@ -27,6 +36,14 @@ Application & UI Components
 * anitomy-ng 1.0.10: MPL-2.0 (based on Anitomy, anitomy-rs, and Anitopy)
 * Rust standard library, regex, jni-rs, and transitive Rust crates
   (see native/anitomy/Cargo.lock): MIT, Apache-2.0, or Unlicense
+* NewPipe Extractor 0.27.2 (com.github.TeamNewPipe): GPL-3.0-or-later
+* nanojson (com.github.TeamNewPipe): Apache-2.0
+* Mozilla Rhino (org.mozilla): MPL-2.0
+* jsoup: MIT
+* Protocol Buffers, Java Lite runtime: BSD-3-Clause
+* JSR-305 annotations, Error Prone annotations & JSpecify: Apache-2.0
+* OpenJDK core libraries for older Androids (desugar_jdk_libs_nio):
+  GPL-2.0 with Classpath Exception
 * smbj, sshj & asn-one (com.hierynomus): Apache-2.0
 * Apache Commons Net (org.apache.commons): Apache-2.0
 * EdDSA-Java (net.i2p.crypto.eddsa): CC0-1.0 (Public Domain)

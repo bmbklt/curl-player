@@ -72,6 +72,19 @@ Not sure which one a device needs? `adb shell getprop ro.product.cpu.abi`.
 The debug build installs as **app.mpvnova.lingo.debug** ("mpvNova Lingo (debug)"),
 next to upstream mpvNova, without replacing it.
 
+### Translation without internet
+
+Published builds translate online only. Google ML Kit, which translates on the device, is closed source, and the app
+contains GPL code, so an APK with both must not be given to others. For your own devices, add this line to
+`local.properties` and build as usual:
+
+```properties
+lingo.offlineTranslation=true
+```
+
+`-PofflineTranslation=false` turns it off for one build. The code is in `app/src/offline`; `app/src/noOffline` stands in
+for it otherwise.
+
 The debug build doesn't update itself. The builds people install come from GitHub: see
 [Releases](#6-releases).
 
@@ -181,6 +194,7 @@ address: enter it on the device, in Settings → Language learning.
 Put `storeFile`, `storePassword`, `keyAlias` and `keyPassword` in `keystore.properties` in the repo root
 (git-ignored), then `sh ./gradlew :app:prepareCurlRelease --console=plain -q`. The APKs land in
 `app/build/outputs/curl-release/`. A local build includes `lingo.cardsUrl` from `local.properties`, so don't publish it.
+With offline translation turned on (see section 2) the task stops; add `-PofflineTranslation=false`.
 
 Releases install as **app.mpvnova.lingo** and debug builds as **app.mpvnova.lingo.debug**: two apps that share nothing.
 
