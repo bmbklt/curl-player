@@ -13,7 +13,7 @@ const TYPES: Record<string, string> = {
 /** Telegram's script is the only outside code; Telegram Web shows the app in a frame. */
 const CSP = [
   "default-src 'none'", "script-src 'self' https://telegram.org", "style-src 'self' 'unsafe-inline'", "font-src 'self'",
-  "img-src 'self' data:", "media-src blob:", "connect-src 'self'", "base-uri 'none'", "form-action 'none'",
+  "img-src 'self' data: blob:", "media-src blob:", "connect-src 'self'", "base-uri 'none'", "form-action 'none'",
   "frame-ancestors https://web.telegram.org https://*.telegram.org",
 ].join("; ");
 

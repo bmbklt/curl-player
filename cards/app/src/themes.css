@@ -1,14 +1,16 @@
-/* Each theme: colours, type, shapes. "field" is the big area of colour behind everything. */
+/* Each theme: colours, type, shapes. "field" is the big area of colour behind everything, "surface" the cards: tinted, never pure white. */
 [data-theme="sky"] {
   --field: #0a67f2; --on-field: #ffffff; --field-soft: #2b7ef8;
-  --surface: #ffffff; --soft: #eef3fa; --ink: #0d1b2e; --muted: #5a6a80; --line: #dfe7f1;
-  --accent: #0a5fe0; --mark: #ffe1cc; --cta: #e94e0b; --on-cta: #ffffff;
+  --surface: #e5efff; --soft: #d0e0fb; --ink: #0d1b2e; --muted: #48586f; --line: #bcd1f2;
+  --accent: #0a56cc; --mark: #ffd2b0; --cta: #e94e0b; --on-cta: #ffffff;
   --again: #cf1f45; --remembered: #12803f;
+  --again-soft: #ffdfe4; --on-again: #a3122f; --remembered-soft: #d3f4dd; --on-remembered: #0a5a2a;
   --head: "Montserrat Variable", sans-serif; --head-weight: 800; --letter: 0.7;
   --body: "Onest Variable", sans-serif;
   --radius: 24px; --button: 16px; --chip: 12px;
 }
 [data-dark][data-theme="sky"], [data-dark] [data-theme="sky"] {
+  --again-soft: #54202f; --on-again: #ffc0ca; --remembered-soft: #15492f; --on-remembered: #a9efc1;
   --field: #08244f; --field-soft: #12386f;
   --surface: #101c2f; --soft: #1b2b45; --ink: #eef4ff; --muted: #9db0cc; --line: #26395a;
   --accent: #75acff; --mark: #6b3413; --cta: #f0581a;
@@ -16,15 +18,17 @@
 
 [data-theme="lesson"] {
   --field: #eceff3; --on-field: #00222e; --field-soft: #dfe5eb;
-  --surface: #ffffff; --soft: #eef6fa; --ink: #00222e; --muted: #546a74; --line: #dbe5ea;
-  --accent: #00779f; --mark: #b5ecff; --cta: #df7dff; --on-cta: #1f0a28;
+  --surface: #d9f3fc; --soft: #bfe7f5; --ink: #00222e; --muted: #3f5963; --line: #a9d8e8;
+  --accent: #00658a; --mark: #f3ccff; --cta: #df7dff; --on-cta: #1f0a28;
   --again: #d42a55; --remembered: #0b8457;
+  --again-soft: #ffd6de; --on-again: #a01238; --remembered-soft: #c4efdb; --on-remembered: #075a3a;
   --label: #00222e; --on-label: #ffffff;
   --head: "Sofia Sans Variable", sans-serif; --head-weight: 700; --letter: 0.52;
   --body: "Sofia Sans Variable", sans-serif;
   --radius: 20px; --button: 12px; --chip: 10px;
 }
 [data-dark][data-theme="lesson"], [data-dark] [data-theme="lesson"] {
+  --again-soft: #521d2f; --on-again: #ffbfcd; --remembered-soft: #0c4a37; --on-remembered: #9deccb;
   --field: #001a23; --on-field: #ecfaff; --field-soft: #0a303d;
   --surface: #06262f; --soft: #0e3643; --ink: #ecfaff; --muted: #98b8c3; --line: #174350;
   --accent: #5fd6ff; --mark: #00587a;
@@ -33,14 +37,16 @@
 
 [data-theme="city"] {
   --field: #ffde40; --on-field: #1f1e1c; --field-soft: #ffeb85;
-  --surface: #ffffff; --soft: #f4f2ee; --ink: #1f1e1c; --muted: #66635c; --line: #e6e3dc;
+  --surface: #fff6d9; --soft: #f7e8b8; --ink: #1f1e1c; --muted: #5f5842; --line: #e8d69c;
   --accent: #1f1e1c; --mark: #ffde40; --cta: #1f1e1c; --on-cta: #ffffff;
   --again: #d13a1e; --remembered: #2b7d2e;
+  --again-soft: #ffe4dc; --on-again: #a3280f; --remembered-soft: #dcf3d6; --on-remembered: #1f5e22;
   --head: "Golos Text Variable", sans-serif; --head-weight: 700; --letter: 0.6;
   --body: "Golos Text Variable", sans-serif;
   --radius: 20px; --button: 28px; --chip: 20px;
 }
 [data-dark][data-theme="city"], [data-dark] [data-theme="city"] {
+  --again-soft: #55271c; --on-again: #ffc6b6; --remembered-soft: #254722; --on-remembered: #bdeab4;
   --field: #151412; --on-field: #ffffff; --field-soft: #2b2925;
   --surface: #23211e; --soft: #33302b; --ink: #f7f4ee; --muted: #b3ada1; --line: #403c35;
   --accent: #ffde40; --mark: #6e5c00; --cta: #ffde40; --on-cta: #1f1e1c;

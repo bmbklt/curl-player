@@ -12,16 +12,22 @@ export function signInitData(fields: Record<string, string>, botToken: string): 
   return hmac(hmac("WebAppData", botToken), lines).toString("hex");
 }
 
+export interface TelegramUser {
+  id: number;
+  language: string;
+}
+
 /** The Telegram user who opened the Mini App, or null unless Telegram signed [initData] in the last 24 hours. */
-export function initDataUser(initData: string, botToken: string, now = Date.now()): number | null {
+export function initDataUser(initData: string, botToken: string, now = Date.now()): TelegramUser | null {
   const { hash, ...fields } = Object.fromEntries(new URLSearchParams(initData));
   if (!hash || !/^[0-9a-f]{64}$/.test(hash)) return null;
   if (!timingSafeEqual(Buffer.from(hash, "hex"), Buffer.from(signInitData(fields, botToken), "hex"))) return null;
   const age = now / 1000 - Number(fields.auth_date);
   if (!(age <= MAX_AGE_SEC && age >= -MAX_AHEAD_SEC)) return null;
   try {
-    const id: unknown = JSON.parse(fields.user ?? "").id;
-    return Number.isSafeInteger(id) ? (id as number) : null;
+    const user = JSON.parse(fields.user ?? "") as { id: unknown; language_code?: unknown };
+    if (!Number.isSafeInteger(user.id)) return null;
+    return { id: user.id as number, language: typeof user.language_code === "string" ? user.language_code : "en" };
   } catch {
     return null;
   }

@@ -42,7 +42,7 @@ beforeEach(() => {
   reviews = new Reviews(db, settings);
   allowed = new Set([OWNER]);
   app = createHttp({
-    devices, pairings, cards, reviews, settings, wooordhunt: new Wooordhunt(db), allowedUserIds: allowed,
+    devices, pairings, cards, reviews, settings, wooordhunt: new Wooordhunt(db), artist: null, allowedUserIds: allowed,
     botToken: null, appDir: dir,
     botName: () => "curl_test_bot",
   });

@@ -1,9 +1,11 @@
 import type { DatabaseSync } from "node:sqlite";
 import { type HTMLElement, NodeType, parse } from "node-html-parser";
-import type { Example, WooordhuntEntry } from "./api.ts";
+import type { Example, Suggestion, WooordhuntEntry } from "./api.ts";
+import { isMp3, type NewAudio, type Sense } from "./cards.ts";
 
 const SITE = "https://wooordhunt.ru";
 const TIMEOUT_MS = 8_000;
+const SOUND_TIMEOUT_MS = 5_000;
 const MAX_BYTES = 2_000_000;
 const DAY = 24 * 3_600_000;
 /** Entries hardly change; a missing word may be added. */
@@ -39,6 +41,26 @@ export class Wooordhunt {
       if (entry) return entry; // an old copy is better than none
       throw e;
     }
+  }
+
+  /** Recordings of a single word; without an answer there are simply none. */
+  async sounds(term: string): Promise<NewAudio[]> {
+    const word = term.toLowerCase().trim();
+    if (!/^[a-z][a-z'-]*$/.test(word)) return [];
+    const found = await Promise.all(["US", "UK"].map(async (label): Promise<NewAudio[]> => {
+      try {
+        const response = await this.fetchPage(`${SITE}/data/sound/sow/${label.toLowerCase()}/${encodeURIComponent(word)}.mp3`, {
+          headers: { "user-agent": "curl-cards/1.0" },
+          signal: AbortSignal.timeout(SOUND_TIMEOUT_MS),
+        });
+        if (!response.ok) return [];
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        return isMp3(bytes) && bytes.length <= MAX_BYTES ? [{ label, bytes }] : [];
+      } catch {
+        return [];
+      }
+    }));
+    return found.flat();
   }
 
   private async load(key: string): Promise<WooordhuntEntry | null> {
@@ -99,6 +121,27 @@ export function parseEntry(html: string, url: string): WooordhuntEntry {
     phrasalVerbs: pairs(section("Фразовые глаголы")).slice(0, 15),
   };
 }
+
+const MAX_TERMS = 6;
+const MAX_OPTIONS = 12;
+
+/** "верный, правильный (о решении)" → "верный", "правильный"; notes like "past от blow" are not meanings. */
+const terms = (text: string): string[] =>
+  text.replace(/\([^)]*\)/g, "").split(/[,;]/).map(tidy).filter((term) => term !== "" && term.length <= 40 && !/[a-z]/i.test(term));
+
+/** The meanings the way the player saves them. */
+export const sensesOf = (entry: WooordhuntEntry): Sense[] =>
+  entry.parts
+    .map(({ partOfSpeech, meanings }) => ({
+      partOfSpeech, terms: [...new Set(meanings.flatMap(({ text }) => terms(text)))].slice(0, MAX_TERMS),
+    }))
+    .filter((sense) => sense.terms.length > 0);
+
+export const suggest = (entry: WooordhuntEntry): Suggestion => ({
+  translations: [...new Set([...terms(entry.summary ?? ""), ...sensesOf(entry).flatMap((sense) => sense.terms.slice(0, 4))])].slice(0, MAX_OPTIONS),
+  examples: entry.examples.filter(({ translation }) => translation !== ""),
+  note: entry.forms,
+});
 
 /** Lines "- meaning", each optionally followed by a block of examples; the rarer ones sit in a hidden block. */
 function meanings(list: HTMLElement): WooordhuntEntry["parts"][number]["meanings"] {

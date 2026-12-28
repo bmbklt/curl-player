@@ -82,11 +82,54 @@ const MIGRATIONS = [
     fetched_at INTEGER NOT NULL
   ) STRICT;
   `,
+  // Word list and reminders. Answers now outlive their card, so deleting a word doesn't shorten the streak.
+  `
+  ALTER TABLE card ADD COLUMN suspended INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE user_settings ADD COLUMN language TEXT NOT NULL DEFAULT 'en';
+  ALTER TABLE user_settings ADD COLUMN reminded_on TEXT;
+
+  CREATE TABLE review_kept (
+    id INTEGER PRIMARY KEY,
+    card_id INTEGER REFERENCES card(id) ON DELETE SET NULL,
+    user_id INTEGER NOT NULL,
+    grade INTEGER NOT NULL,
+    reviewed_at INTEGER NOT NULL,
+    was_new INTEGER NOT NULL,
+    before TEXT NOT NULL
+  ) STRICT;
+  INSERT INTO review_kept SELECT id, card_id, user_id, grade, reviewed_at, was_new, before FROM review;
+  DROP TABLE review;
+  ALTER TABLE review_kept RENAME TO review;
+  CREATE INDEX review_time ON review (user_id, reviewed_at);
+  CREATE INDEX review_card ON review (card_id);
+  `,
+  // Pictures: every one drawn for a card is a draft until the card is saved with it.
+  `
+  ALTER TABLE card ADD COLUMN picture TEXT;
+  CREATE TABLE drawing (
+    card_id INTEGER NOT NULL REFERENCES card(id) ON DELETE CASCADE,
+    sha256 TEXT NOT NULL,
+    scene TEXT NOT NULL,
+    drawn_at INTEGER NOT NULL,
+    PRIMARY KEY (card_id, sha256)
+  ) STRICT;
+  `,
+  // Tags the user gives their cards; tag_key is the tag in small letters.
+  `
+  CREATE TABLE card_tag (
+    card_id INTEGER NOT NULL REFERENCES card(id) ON DELETE CASCADE,
+    tag_key TEXT NOT NULL,
+    tag TEXT NOT NULL,
+    PRIMARY KEY (card_id, tag_key)
+  ) STRICT;
+  `,
 ];
 
 export function openDatabase(path: string): DatabaseSync {
   const db = new DatabaseSync(path);
   db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
+  // SQLite's own lower() only knows Latin letters.
+  db.function("fold", { deterministic: true }, (text) => String(text ?? "").toLowerCase());
   const { user_version: version } = db.prepare("PRAGMA user_version").get() as { user_version: number };
   if (version > MIGRATIONS.length) throw new Error(`database is newer (v${version}) than this server`);
   // A copy of the data as it was, in case an upgrade has to be taken back.

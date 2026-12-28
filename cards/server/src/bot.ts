@@ -2,6 +2,7 @@ import { Bot, type Context, GrammyError, InlineKeyboard } from "grammy";
 import type { Cards } from "./cards.ts";
 import type { Devices, Pairings } from "./devices.ts";
 import type { Reviews } from "./reviews.ts";
+import { type SendReminder, sources } from "./reminders.ts";
 import { escapeHtml, texts } from "./texts.ts";
 
 export interface BotDeps {
@@ -49,8 +50,8 @@ export function createBot(token: string, deps: BotDeps): Bot {
 
   bot.command("stats", (ctx) => {
     const t = texts(ctx.from?.language_code);
-    const { total, due, fresh } = deps.reviews.home(ctx.from!.id);
-    return ctx.reply(t.stats(total, due + fresh), { ...html, ...openButton(t.open) });
+    const { total, due, fresh, streak, reviewedToday } = deps.reviews.home(ctx.from!.id);
+    return ctx.reply(t.stats({ total, today: due + fresh, reviewedToday, streak }), { ...html, ...openButton(t.open) });
   });
 
   const deviceKeyboard = (userId: number): InlineKeyboard => {
@@ -82,6 +83,24 @@ export function createBot(token: string, deps: BotDeps): Bot {
   bot.catch(({ error }) => console.error("bot update failed:", describe(error)));
   return bot;
 }
+
+const MAX_SOURCES = 3;
+
+/** The daily reminder, with a button that opens the Mini App. Throws when Telegram can't be reached. */
+export const reminderSender = (bot: Bot, appUrl: string | null): SendReminder => async (userId, language, home) => {
+  const t = texts(language);
+  const from = sources(home);
+  const text = t.reminder(home.due + home.fresh, from.slice(0, MAX_SOURCES).join(", ") + (from.length > MAX_SOURCES ? "…" : ""), home.streak);
+  try {
+    await bot.api.sendMessage(userId, text, appUrl ? { reply_markup: new InlineKeyboard().webApp(t.open, appUrl) } : {});
+    return true;
+  } catch (e) {
+    console.warn("reminder not sent:", describe(e));
+    // 400, 403: the user never started the bot, or blocked it.
+    if (e instanceof GrammyError && (e.error_code === 400 || e.error_code === 403)) return false;
+    throw e;
+  }
+};
 
 /** Never logs request details: Telegram's API URLs contain the bot token. */
 export const describe = (error: unknown): string =>

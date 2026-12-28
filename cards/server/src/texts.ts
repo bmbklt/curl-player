@@ -1,3 +1,14 @@
+/** "1 слово, 2 слова, 5 слов" */
+const plural = (n: number, one: string, few: string, many: string): string =>
+  `${n} ${({ one, few } as Record<string, string>)[new Intl.PluralRules("ru").select(n)] ?? many}`;
+
+interface Stats {
+  total: number;
+  today: number;
+  reviewedToday: number;
+  streak: number;
+}
+
 /** Bot texts. Russian for Russian Telegram, English for everyone else. */
 const ru = {
   welcome: (devices: number) =>
@@ -13,9 +24,13 @@ const ru = {
   noDevices: "Нет подключённых плееров.",
   devices: "Подключённые плееры. Нажмите, чтобы отключить:",
   removed: "Отключено",
-  stats: (cards: number, today: number) => `Слов сохранено: <b>${cards}</b>\nНа сегодня: <b>${today}</b>`,
+  stats: ({ total, today, reviewedToday, streak }: Stats) =>
+    `Слов сохранено: <b>${total}</b>\nНа сегодня: <b>${today}</b>\nОтветов сегодня: <b>${reviewedToday}</b>\nДней подряд: <b>${streak}</b>`,
+  reminder: (words: number, from: string, streak: number) =>
+    `${plural(words, "слово", "слова", "слов")} на сегодня${from && ` · ${from}`}` +
+    (streak > 1 ? `\nВы занимаетесь ${plural(streak, "день", "дня", "дней")} подряд.` : ""),
   open: "Открыть карточки",
-  commands: { devices: "Подключённые плееры", stats: "Сколько слов сохранено" },
+  commands: { devices: "Подключённые плееры", stats: "Слова и дни подряд" },
 };
 
 const en: typeof ru = {
@@ -32,9 +47,13 @@ const en: typeof ru = {
   noDevices: "No players connected.",
   devices: "Connected players. Tap one to disconnect it:",
   removed: "Disconnected",
-  stats: (cards, today) => `Words saved: <b>${cards}</b>\nFor today: <b>${today}</b>`,
+  stats: ({ total, today, reviewedToday, streak }) =>
+    `Words saved: <b>${total}</b>\nFor today: <b>${today}</b>\nAnswers today: <b>${reviewedToday}</b>\nDays in a row: <b>${streak}</b>`,
+  reminder: (words, from, streak) =>
+    `${words} ${words === 1 ? "word" : "words"} for today${from && ` · ${from}`}` +
+    (streak > 1 ? `\n${streak} days in a row so far.` : ""),
   open: "Open cards",
-  commands: { devices: "Connected players", stats: "How many words are saved" },
+  commands: { devices: "Connected players", stats: "Words and days in a row" },
 };
 
 export type Texts = typeof ru;

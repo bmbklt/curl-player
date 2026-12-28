@@ -51,6 +51,7 @@ cards/
     src/http.ts          player API; app-http.ts: Mini App API; static.ts: the Mini App's files; api.ts: types both use
     src/telegram.ts      checks Telegram's signature on the Mini App's launch data
     src/reviews.ts       what to review and when (FSRS), grading, undo; settings.ts: per-user settings
+    src/reminders.ts     the daily reminder; backups.ts: the daily database copy (main.ts calls both every minute)
     src/wooordhunt.ts    reads a Wooordhunt page into plain text; kept 90 days, "no such word" 7 days
     src/bot.ts, texts.ts bot commands; Russian and English texts
     test/                node:test against the real HTTP app and SQLite; `npm run dev`: sample cards + a link for a browser
@@ -93,17 +94,19 @@ stacks on the server are not edited. The Mini App router has no extra login page
 
 ## Mini App
 
-- **Home:** due today, new today, answers today, big "Review" button. Phase 3: streak, filter by show or episode.
+- **Home:** due today, new today, streak, big "Review" button, filter by show and episode. The streak counts
+  days with reviews; a day without any breaks it only if a card was waiting (paused cards don't).
 - **Review:** word large; US/UK chips (first plays automatically); transcription in Russian letters and the original;
   tap to reveal forms, meanings by part of speech, the sentence with the word highlighted, the translated line, show,
-  episode and time. Two answers with the next interval shown: red «Снова» (Again) and green «Помню» (Good); swipe left / right does the same;
+  episode and time. Two answers: red «Не помню» (Again) and green «Помню» (Good); swipe left / right does the same;
   haptic feedback; undo for the last answers.
 - **Correcting a card:** the pencil next to it edits the translation, meanings, translation of the line and transcription.
   AnkiDroid's copy doesn't change, and saving the word again in the player doesn't undo a correction.
 - **Wooordhunt:** a button in the card's corner (after the answer is shown, English → Russian cards) switches between the
   saved card and the word's entry on wooordhunt.ru, in the app's own look, with a link to the page.
-- **Words** (phase 3): search, delete, suspend, edit the translation.
-- **Settings:** style, light/dark, new cards per day, autoplay; reminder time in phase 3. Time zone comes from the device;
+- **Words:** all saved words with search; open one to correct, pause or delete it. Deleting keeps its past answers, so
+  the streak stays. The copy in AnkiDroid isn't touched.
+- **Settings:** style, light/dark, new cards per day, autoplay, reminder on/off and time. Time zone comes from the device;
   a day starts at 4:00.
 - **Styles**, switched in the app and kept on the server: «Небо» (after Aviasales), «Урок» (after Skyeng), «Город» (after
   Yandex Go), each light and dark. Colours and shapes only: open fonts, no logos. Light/dark follows Telegram unless
@@ -112,8 +115,9 @@ stacks on the server are not edited. The Mini App router has no extra login page
 ## Bot
 
 - `/start`: welcome, sets the chat's menu button to open the Mini App.
-- Daily reminder at the chosen time when something is due: "14 words to review · Друзья S01E01 …" with an Open
-  button. Silent if nothing is due.
+- Daily reminder at the chosen time (17:45 at first) when there are words: "14 слов на сегодня · Друзья S01E01 …", the
+  streak, and an Open button. Silent if there is nothing. Sent up to 3 hours late after an outage, never twice a day.
+  Only for people who have opened the Mini App, which is how their time zone is known.
 - `/link CODE`, `/devices`, `/stats`.
 
 ## Phases
@@ -122,7 +126,12 @@ stacks on the server are not edited. The Mini App router has no extra login page
 |---|---|---|---|
 | 1 | Server skeleton, compose on the server, bot with allowlist, pairing, `POST /api/player/cards`; player: LingoDb v3, two destinations, `CurlCardsExporter`, settings | A word saved on the tablet is in AnkiDroid **and** on the server (no bot message per word: the user doesn't want them), and a word saved while the server is stopped goes up after it's back. **Built:** server and bot run on the server; saving, offline queue and pairing checked in the emulator against a local server. Public HTTPS address works. Confirmed by the user on a real device | ~3–4M |
 | 2 | Mini App review: FSRS, audio, design, home screen, Wooordhunt view | Daily review works in Telegram on the phone, looks good in light and dark. **Built:** checked in a phone-sized browser against a local server; runs on the server. Confirmed by the user in Telegram | ~4–6M |
-| 3 | Reminders, stats and streak, words list, show filters, nightly backups | Reminder arrives at the set time; backups rotate | ~2–3M |
+| 3 | Reminders, stats and streak, words list, show filters, nightly backups | Reminder arrives at the set time; backups rotate. **Built:** checked by tests and in a phone-sized browser; runs on the server, to be confirmed by the user in Telegram | ~2–3M |
+| 4 | Pictures drawn by AI for the answer side, on request in the edit form | The picture shows the meaning in one modern style. **Built:** Cloudflare Workers AI (`server/src/pictures.ts`): a text model describes a scene from the word, meaning and sentence, an image model draws it (about 120 of the 10,000 free neurons a day). Drafts until the card is saved; files in `data/media`. Checked by tests and in a phone-sized browser; to be confirmed by the user in Telegram | ~1M |
+| 5 | Tasks from the translation to the word: remember it, or type it, with hints | One schedule per word: a new or just forgotten word is shown first, then recognize, recall and type take turns (`Reviews.task`). Each hint replaces the one before: first letter, half of the word, that half in its line. "Remembered" after a hint is sent as Hard. Typed answers are checked in the app (`app/src/practice.ts`); the user still grades. Each task can be turned off. **Built:** checked by tests and in a phone-sized browser; runs on the server, to be confirmed in Telegram | ~1M |
+| 6 | Tags and "Learn again" | Tags are typed or picked in the edit form (`card_tag`, up to 10 per card, case ignored, private to each user); they filter the word list and the home screen. "Learn again" in the word list makes a word due now, takes it off pause and puts it back into short learning steps without counting as an answer (`Reviews.relearn`). "Start today over" (home screen when all is done, and settings) takes back today's answers after asking (`Reviews.resetToday`). **Built:** checked by tests and in a phone-sized browser; runs on the server, to be confirmed in Telegram | ~0.3M |
+| 7 | The words on the home screen as a pile of cards; a swipe to either side puts the top card under the pile, a tap on it starts the review with this word | Up to 30 words of the chosen show or tag: today's in the order they will be asked, then the others by when they come up, without paused ones, round and round (`Reviews.deck`, `Deck.tsx`). A card shows what will be asked, so it never gives the answer away. **Built:** checked by tests and in a phone-sized browser; runs on the server, to be confirmed in Telegram | ~0.2M |
+| 8 | Adding a word by hand | A button on the home screen and in the word list. The dictionary (Wooordhunt, English to Russian) offers translations and examples; on saving the server adds its meanings, transcription and recordings. Other languages, or no answer from the site: the word is saved as typed (`AddWord.tsx`, `POST /cards`). **Built:** checked by tests and in a phone-sized browser; runs on the server, to be confirmed in Telegram | ~0.4M |
 
 ## Operations
 
@@ -132,4 +141,6 @@ stacks on the server are not edited. The Mini App router has no extra login page
   server's kernel has the memory cgroup enabled.
 - If `api.telegram.org` ever becomes unreachable from the server, the bot can use a proxy: `NODE_USE_ENV_PROXY=1` and
   `HTTPS_PROXY` in `.env`.
-- Backups: `data/backups/cards-YYYY-MM-DD.db`, last 7 kept; `data/media` holds the audio.
+- Backups: `data/backups/cards-YYYY-MM-DD.db`, made after midnight UTC (or at the next start), last 7 kept; `data/media`
+  holds the audio. They are on the same disk as the database. To restore: `docker compose stop`, copy one over
+  `data/cards.db`, delete `data/cards.db-wal` and `-shm`, `docker compose start`.

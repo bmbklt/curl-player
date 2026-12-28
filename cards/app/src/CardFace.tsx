@@ -1,7 +1,12 @@
 import type { ReviewCard } from "../../server/src/api.ts";
 import { play } from "./audio.ts";
 import { SoundIcon } from "./icons.tsx";
+import { Picture } from "./Picture.tsx";
+import { findWords } from "./practice.ts";
 import { position, t } from "./texts.ts";
+
+/** The player's labels for recordings; any other label is shown as it is. */
+const FLAGS: Record<string, string> = { US: "🇺🇸", UK: "🇬🇧" };
 
 /** Long words get smaller letters so that they stay on one line. */
 const longestWord = (term: string): number => Math.max(5, ...term.split(/\s+/).map((word) => word.length));
@@ -19,7 +24,9 @@ export function Front({ card }: { card: ReviewCard }) {
       )}
       <div class="chips">
         {card.audio.map(({ label, url }) => (
-          <button class="chip" onClick={(e) => { e.stopPropagation(); void play(url); }}><SoundIcon />{label}</button>
+          <button class="chip" aria-label={t.listen(label)} onClick={(e) => { e.stopPropagation(); void play(url); }}>
+            <SoundIcon />{label && <span class="flag" aria-hidden="true">{FLAGS[label] ?? label}</span>}
+          </button>
         ))}
         {card.isNew && <span class="tag">{t.newWord}</span>}
       </div>
@@ -28,12 +35,9 @@ export function Front({ card }: { card: ReviewCard }) {
 }
 
 function Sentence({ text, words }: { text: string; words: string }) {
-  const pattern = words.trim().split(/\s+/).map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+");
-  const match =
-    new RegExp(`(?<![\\p{L}\\p{N}])${pattern}(?![\\p{L}\\p{N}])`, "iu").exec(text) ?? new RegExp(pattern, "iu").exec(text);
-  if (!match) return <>{text}</>;
-  const end = match.index + match[0].length;
-  return <>{text.slice(0, match.index)}<mark>{match[0]}</mark>{text.slice(end)}</>;
+  const at = findWords(text, words);
+  if (!at) return <>{text}</>;
+  return <>{text.slice(0, at.start)}<mark>{text.slice(at.start, at.end)}</mark>{text.slice(at.end)}</>;
 }
 
 export function Answer({ card }: { card: ReviewCard }) {
@@ -41,20 +45,24 @@ export function Answer({ card }: { card: ReviewCard }) {
   return (
     <div class="answer">
       <p class="translation">{card.translation}</p>
+      {card.picture && <Picture picture={card.picture} />}
       {card.forms.length > 1 && <p class="forms">{card.forms.join(" · ")}</p>}
       {card.senses.map(({ partOfSpeech, terms }) => (
         <p class="sense"><i>{partOfSpeech}</i>{terms.join(", ")}</p>
       ))}
-      <figure>
-        <blockquote lang={card.language}><Sentence text={card.sentence} words={card.selection} /></blockquote>
-        {card.sentenceTranslation && <p>{card.sentenceTranslation}</p>}
-        {source && (
-          <figcaption>
-            <span class="tag">{source}</span>
-            {card.mediaPositionMs !== null && position(card.mediaPositionMs)}
-          </figcaption>
-        )}
-      </figure>
+      {(card.sentence || source) && (
+        <figure>
+          <blockquote lang={card.language}><Sentence text={card.sentence} words={card.selection} /></blockquote>
+          {card.sentenceTranslation && <p>{card.sentenceTranslation}</p>}
+          {source && (
+            <figcaption>
+              <span class="tag">{source}</span>
+              {card.mediaPositionMs !== null && position(card.mediaPositionMs)}
+            </figcaption>
+          )}
+        </figure>
+      )}
+      {card.tags.length > 0 && <div class="chips">{card.tags.map((tag) => <span class="tag">#{tag}</span>)}</div>}
     </div>
   );
 }

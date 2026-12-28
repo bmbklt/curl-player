@@ -9,9 +9,10 @@ import { Cards, type NewCard } from "../src/cards.ts";
 import { openDatabase } from "../src/db.ts";
 import { Devices, Pairings } from "../src/devices.ts";
 import { createHttp } from "../src/http.ts";
-import { dayStart, Reviews } from "../src/reviews.ts";
+import { Reviews } from "../src/reviews.ts";
 import { UserSettings } from "../src/settings.ts";
 import { signInitData } from "../src/telegram.ts";
+import { dayStart } from "../src/time.ts";
 import { parseEntry, Wooordhunt, WooordhuntUnavailable } from "../src/wooordhunt.ts";
 
 const OWNER = 111;
@@ -61,7 +62,7 @@ beforeEach(() => {
     return site();
   }) as typeof fetch);
   app = createHttp({
-    devices, pairings: new Pairings(devices), cards, reviews, settings, wooordhunt, botToken: TOKEN,
+    devices, pairings: new Pairings(devices), cards, reviews, settings, wooordhunt, artist: null, botToken: TOKEN,
     allowedUserIds: new Set([OWNER, FRIEND]), appDir: dir, botName: () => "curl_test_bot",
   });
 });
@@ -101,7 +102,7 @@ test("only allowed users with fresh data signed by Telegram get in", async () =>
 test("without a bot token nobody gets in", async () => {
   const devices = new Devices(db);
   const closed = createHttp({
-    devices, pairings: new Pairings(devices), cards, reviews, settings, wooordhunt: new Wooordhunt(db), botToken: null,
+    devices, pairings: new Pairings(devices), cards, reviews, settings, wooordhunt: new Wooordhunt(db), artist: null, botToken: null,
     allowedUserIds: new Set([OWNER]), appDir: dir, botName: () => null,
   });
   const authorization = login(OWNER, undefined, "");
@@ -112,16 +113,16 @@ test("a new word is learned, comes back in the session, then moves to later days
   const id = add("blow");
   const [card] = reviews.queue(OWNER, NOON);
   assert.equal(card!.isNew, true);
-  assert.ok(card!.intervals[0] < card!.intervals[2] && card!.intervals[2] < card!.intervals[3]);
 
   const first = reviews.grade(OWNER, id, 3, 0, NOON)!;
   assert.equal(first.again?.reps, 1);
-  const then = NOON + card!.intervals[2];
+  const then = db.prepare("SELECT due_at FROM card WHERE id = ?").get(id)!.due_at as number;
+  assert.ok(then > NOON && then < NOON + 3_600_000);
   const second = reviews.grade(OWNER, id, 3, 1, then)!;
   assert.equal(second.again, null);
   const home = reviews.home(OWNER, then);
   assert.deepEqual([home.due, home.fresh, home.reviewedToday, home.total], [0, 0, 2, 1]);
-  assert.equal(home.nextDueAt! - then, first.again!.intervals[2] - 0, "the shown interval is the one used");
+  assert.ok(home.nextDueAt! - then > 86_400_000, "days, not minutes");
   assert.equal(reviews.queue(OWNER, home.nextDueAt!).length, 1);
 });
 
@@ -140,10 +141,10 @@ test("undo puts the card back exactly, once, and only for the last answer", () =
   const before = db.prepare("SELECT * FROM card WHERE id = ?").get(b);
   reviews.grade(OWNER, a, 3, 0, NOON);
   reviews.grade(OWNER, b, 1, 0, NOON);
-  assert.equal(reviews.undo(OWNER, a, NOON), null);
-  assert.equal(reviews.undo(OWNER, b, NOON)?.isNew, true);
+  assert.equal(reviews.undo(OWNER, a), null);
+  assert.equal(reviews.undo(OWNER, b)?.isNew, true);
   assert.deepEqual(db.prepare("SELECT * FROM card WHERE id = ?").get(b), before);
-  assert.equal(reviews.undo(OWNER, b, NOON), null);
+  assert.equal(reviews.undo(OWNER, b), null);
 });
 
 test("new words per day are limited, oldest first, and the limit resets at 4:00", () => {
@@ -162,7 +163,7 @@ test("a day starts at 4:00 in the user's time zone", () => {
   assert.equal(dayStart(NOON, "UTC"), Date.UTC(2026, 11, 23, 4));
   assert.equal(dayStart(NOON, "Asia/Tokyo"), Date.UTC(2026, 11, 22, 19));
   assert.equal(dayStart(Date.UTC(2026, 11, 23, 3, 59), "UTC"), Date.UTC(2026, 11, 22, 4));
-  settings.setTimeZone(OWNER, "Mars/Base");
+  settings.visit(OWNER, "Mars/Base", "ru");
   assert.equal(settings.timeZone(OWNER), "UTC");
 });
 
@@ -201,7 +202,7 @@ test("a card can be corrected by its owner; its schedule and a repeated save fro
 
 test("settings keep valid values only, per user", async () => {
   const saved = await (await send("/settings", { theme: "city", mode: "neon", newPerDay: -1, extra: 1 }, "PUT")).json();
-  assert.deepEqual(saved, { theme: "city", mode: "auto", newPerDay: 10, autoplay: true });
+  assert.deepEqual(saved, { theme: "city", mode: "auto", pictures: "flat", recall: true, typing: true, newPerDay: 10, autoplay: true, remindAt: 1065 });
   assert.equal(settings.get(FRIEND).theme, "sky");
 });
 
@@ -260,8 +261,8 @@ test("a phase 1 database is upgraded with its cards", () => {
   const path = join(dir, "old.db");
   const old = openDatabase(path);
   // Back to version 1: drop what version 2 added.
-  old.exec("DROP TABLE review; DROP TABLE user_settings; DROP TABLE wooordhunt; DROP INDEX card_due;");
-  for (const column of ["state", "due_at", "stability", "difficulty", "scheduled_days", "learning_step", "reps", "lapses", "reviewed_at"]) {
+  old.exec("DROP TABLE card_tag; DROP TABLE drawing; DROP TABLE review; DROP TABLE user_settings; DROP TABLE wooordhunt; DROP INDEX card_due;");
+  for (const column of ["picture", "suspended", "state", "due_at", "stability", "difficulty", "scheduled_days", "learning_step", "reps", "lapses", "reviewed_at"]) {
     old.exec(`ALTER TABLE card DROP COLUMN ${column}`);
   }
   old.exec(`PRAGMA user_version = 1; INSERT INTO card (user_id, source_lang, target_lang, term, term_key, selection,

@@ -1,12 +1,15 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { serve } from "@hono/node-server";
-import { createBot, runBot } from "./bot.ts";
+import { backUp } from "./backups.ts";
+import { createBot, reminderSender, runBot } from "./bot.ts";
 import { Cards } from "./cards.ts";
 import { readConfig } from "./config.ts";
 import { openDatabase } from "./db.ts";
 import { Devices, Pairings } from "./devices.ts";
 import { createHttp } from "./http.ts";
+import { Artist } from "./pictures.ts";
+import { Reminders } from "./reminders.ts";
 import { Reviews } from "./reviews.ts";
 import { UserSettings } from "./settings.ts";
 import { Wooordhunt } from "./wooordhunt.ts";
@@ -23,6 +26,7 @@ const { allowedUserIds, appUrl, botToken } = config;
 
 const bot = botToken ? createBot(botToken, { devices, pairings, cards, reviews, allowedUserIds, appUrl }) : null;
 if (!bot) console.warn("BOT_TOKEN is empty: running without the bot");
+if (!config.cloudflare) console.warn("CLOUDFLARE_ACCOUNT_ID or CLOUDFLARE_API_TOKEN is empty: no pictures");
 if (allowedUserIds.size === 0) console.warn("ALLOWED_USER_IDS is empty: nobody can use the bot");
 
 const http = createHttp({
@@ -32,6 +36,7 @@ const http = createHttp({
   reviews,
   settings,
   wooordhunt: new Wooordhunt(db),
+  artist: config.cloudflare && new Artist(config.cloudflare),
   botToken,
   allowedUserIds,
   appDir: config.appDir,
@@ -41,9 +46,22 @@ const http = createHttp({
 const server = serve({ fetch: http.fetch, port: config.port }, ({ port }) => console.log(`listening on :${port}`));
 if (bot) void runBot(bot, { appUrl, allowedUserIds });
 
+const reminders = bot ? new Reminders(settings, reviews, allowedUserIds, reminderSender(bot, appUrl)) : null;
+const everyMinute = (): void => {
+  try {
+    backUp(db, join(config.dataDir, "backups"));
+  } catch (e) {
+    console.error("backup failed:", e);
+  }
+  reminders?.check().catch((e: unknown) => console.error("reminders failed:", e));
+};
+everyMinute();
+const timer = setInterval(everyMinute, 60_000);
+
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.once(signal, () => {
     console.log("stopping");
+    clearInterval(timer);
     // Telegram's long poll may take a while to end: don't let it hold up the shutdown.
     setTimeout(() => process.exit(0), 3_000).unref();
     void Promise.allSettled([bot?.isRunning() ? bot.stop() : undefined]);
